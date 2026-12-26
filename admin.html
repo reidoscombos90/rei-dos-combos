@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin • Rei dos Combos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f0f13; color: #f4f4f6; min-height: 100vh; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #b91c1c, #7f1d1d); padding: 18px 16px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.5); position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+    header p { font-size: 0.78rem; color: #fecaca; margin-top: 2px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .card { background: #18181f; border: 1px solid #272732; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .card h2 { font-size: 1rem; color: #f87171; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    label { display: block; font-size: 0.8rem; color: #a1a1aa; margin-bottom: 5px; margin-top: 10px; }
+    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #323240; background: #101015; color: #fff; font-size: 0.95rem; outline: none; }
+    input:focus { border-color: #ef4444; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 12px; transition: 0.2s; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-red:active { background: #991b1b; }
+    .btn-dark { background: #272732; color: #e4e4e7; }
+    .btn-small { padding: 8px 12px; font-size: 0.82rem; width: auto; margin-top: 0; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 11px 6px; border-radius: 10px; border: 1px solid #272732; background: #18181f; color: #a1a1aa; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-align: center; }
+    .tab.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .hidden { display: none !important; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 0.85rem; text-align: center; }
+    .msg.ok { background: rgba(22, 163, 74, 0.2); border: 1px solid #16a34a; color: #86efac; }
+    .msg.err { background: rgba(220, 38, 38, 0.2); border: 1px solid #dc2626; color: #fca5a5; }
+    .log-item { background: #121218; border: 1px solid #262630; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge-code { background: #dc2626; color: #fff; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.9rem; letter-spacing: 1px; }
+    .badge-key { background: #27273a; color: #fbbf24; font-weight: 700; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
+    .log-email { font-size: 0.88rem; color: #e4e4e7; word-break: break-all; }
+    .log-date { font-size: 0.75rem; color: #71717a; margin-top: 4px; }
+    .row-flex { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+    .hint { font-size: 0.76rem; color: #71717a; margin-top: 5px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>👑 PAINEL ADMIN • REI DOS COMBOS</h1>
+    <p>Auditoria de Consultas & Controle de Acesso</p>
+  </header>
+
+  <div class="container">
+    <div id="loginBox" class="card">
+      <h2>🔒 Acesso Restrito</h2>
+      <label for="adminPass">Senha do Administrador</label>
+      <input type="password" id="adminPass" placeholder="Digite a senha..." />
+      <button class="btn btn-red" onclick="fazerLogin()">Entrar no Painel</button>
+      <div id="loginMsg" class="msg err hidden">Senha incorreta.</div>
+    </div>
+
+    <div id="painelBox" class="hidden">
+      <div class="tabs">
+        <button class="tab active" id="tabBtn1" onclick="mudarAba(1)">📋 Histórico</button>
+        <button class="tab" id="tabBtn2" onclick="mudarAba(2)">🔑 Cliente</button>
+        <button class="tab" id="tabBtn3" onclick="mudarAba(3)">📧 E-mail (5)</button>
+      </div>
+
+      <div id="aba1" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">📋 Últimas Consultas</h2>
+          <button class="btn btn-dark btn-small" onclick="carregarHistorico()">Atualizar</button>
+        </div>
+        <input type="text" id="filtroLog" placeholder="Filtrar por chave, e-mail ou código..." oninput="filtrarHistorico()" />
+        <p class="hint" style="margin-bottom:12px;">Mostrando os últimos 100 registros gravados.</p>
+        <div id="listaLogs">Carregando...</div>
+      </div>
+
+      <div id="aba2" class="card hidden">
+        <h2>🔑 Travar / Atualizar E-mail do Cliente</h2>
+        <p class="hint">Vincule uma chave a um único e-mail. Para liberar a chave para qualquer e-mail novamente, deixe o campo de e-mail vazio e salve.</p>
+        <label for="cliChave">Chave do Cliente</label>
+        <div class="row-flex">
+          <input type="text" id="cliChave" placeholder="Ex: RC-102 ou TESTE123" style="margin:0;" />
+          <button class="btn btn-dark btn-small" onclick="buscarCliente()">Buscar</button>
+        </div>
+        <label for="cliEmail">E-mail Permitido (atual ou novo)</label>
+        <input type="email" id="cliEmail" placeholder="cliente@email.com (vazio = livre)" />
+        <button class="btn btn-red" onclick="salvarCliente()">Salvar Regra do Cliente</button>
+        <div id="cliMsg" class="msg hidden"></div>
+      </div>
+
+      <div id="aba3" class="card hidden">
+        <h2>📧 Limitar E-mail a até 5 Chaves</h2>
+        <p class="hint">Durante manutenções, restrinja um e-mail para aceitar apenas até 5 chaves específicas. Deixe vazio para liberar geral.</p>
+        <label for="mailConta">E-mail Cadastrado</label>
+        <div class="row-flex">
+          <input type="email" id="mailConta" placeholder="conta@gmail.com" style="margin:0;" />
+          <button class="btn btn-dark btn-small" onclick="buscarEmail()">Buscar</button>
+        </div>
+        <label>Chaves Autorizadas (máx. 5)</label>
+        <input type="text" class="ch-input" id="ch1" placeholder="Chave 1 (ex: RC-01)" style="margin-bottom:6px;" />
+        <input type="text" class="ch-input" id="ch2" placeholder="Chave 2 (opcional)" style="margin-bottom:6px;" />
+        <input type="text" class="ch-input" id="ch3" placeholder="Chave 3 (opcional)" style="margin-bottom:6px;" />
+        <input type="text" class="ch-input" id="ch4" placeholder="Chave 4 (opcional)" style="margin-bottom:6px;" />
+        <input type="text" class="ch-input" id="ch5" placeholder="Chave 5 (opcional)" />
+        <button class="btn btn-red" onclick="salvarEmail()">Salvar Trava do E-mail</button>
+        <div id="mailMsg" class="msg hidden"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SUPA_URL = 'https://' + 'cesjonqvjlfduyxitpxv' + '.supabase.co';
+    const SUPA_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
+    const SENHA_ADMIN = 'ReiAdmin2026';
+
+    let todosLogs = [];
+
+    const headersSupa = {
+      'apikey': SUPA_KEY,
+      'Authorization': 'Bearer ' + SUPA_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+
+    function fazerLogin() {
+      const digitada = document.getElementById('adminPass').value.trim();
+      const msg = document.getElementById('loginMsg');
+      if (digitada === SENHA_ADMIN) {
+        msg.classList.add('hidden');
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('painelBox').classList.remove('hidden');
+        carregarHistorico();
+      } else {
+        msg.classList.remove('hidden');
+      }
+    }
+
+    function mudarAba(n) {
+      [1, 2, 3].forEach(i => {
+        document.getElementById('aba' + i).classList.toggle('hidden', i !== n);
+        document.getElementById('tabBtn' + i).classList.toggle('active', i === n);
+      });
+    }
+
+    function mostrarMsg(id, texto, ok) {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = 'msg ' + (ok ? 'ok' : 'err');
+      el.classList.remove('hidden');
+    }
+
+    async function carregarHistorico() {
+      const box = document.getElementById('listaLogs');
+      box.innerHTML = 'Carregando registros...';
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/C%C3%B3digos?select=*&order=created_at.desc&limit=100', {
+          headers: headersSupa
+        });
+        const dados = await res.json();
+        if (!Array.isArray(dados)) {
+          box.innerHTML = '<div class="msg err">Erro ao ler tabela Códigos. Verifique RLS.</div>';
+          return;
+        }
+        todosLogs = dados;
+        renderizarLogs(todosLogs);
+      } catch (e) {
+        box.innerHTML = '<div class="msg err">Falha de conexão: ' + e.message + '</div>';
+      }
+    }
+
+    function renderizarLogs(lista) {
+      const box = document.getElementById('listaLogs');
+      if (!lista.length) {
+        box.innerHTML = '<p class="hint">Nenhum registro encontrado.</p>';
+        return;
+      }
+      box.innerHTML = lista.map(item => {
+        const dataFmt = item.created_at
+          ? new Date(item.created_at).toLocaleString('pt-BR')
+          : 'Sem data';
+        const chaveTxt = item.chave || 'Sem chave';
+        const emailTxt = item.email_consultado || 'Sem e-mail';
+        const codTxt = item.Codigo || '----';
+        return `
+          <div class="log-item">
+            <div class="log-top">
+              <span class="badge-key">🔑 ${chaveTxt}</span>
+              <span class="badge-code">${codTxt}</span>
+            </div>
+            <div class="log-email">📧 ${emailTxt}</div>
+            <div class="log-date">🕒 ${dataFmt}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filtrarHistorico() {
+      const termo = document.getElementById('filtroLog').value.trim().toLowerCase();
+      if (!termo) return renderizarLogs(todosLogs);
+      const filtrados = todosLogs.filter(i =>
+        (i.chave || '').toLowerCase().includes(termo) ||
+        (i.email_consultado || '').toLowerCase().includes(termo) ||
+        (i.Codigo || '').toLowerCase().includes(termo)
+      );
+      renderizarLogs(filtrados);
+    }
+
+    async function buscarCliente() {
+      const chave = document.getElementById('cliChave').value.trim();
+      if (!chave) return mostrarMsg('cliMsg', 'Digite a chave do cliente.', false);
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave) + '&select=chave,email_permitido', {
+          headers: headersSupa
+        });
+        const dados = await res.json();
+        if (!dados.length) {
+          return mostrarMsg('cliMsg', 'Chave não encontrada na tabela Clientes.', false);
+        }
+        document.getElementById('cliEmail').value = dados[0].email_permitido || '';
+        mostrarMsg('cliMsg', 'Cliente carregado! Edite o e-mail acima e clique em Salvar.', true);
+      } catch (e) {
+        mostrarMsg('cliMsg', 'Erro ao buscar: ' + e.message, false);
+      }
+    }
+
+    async function salvarCliente() {
+      const chave = document.getElementById('cliChave').value.trim();
+      const email = document.getElementById('cliEmail').value.trim().toLowerCase();
+      if (!chave) return mostrarMsg('cliMsg', 'Informe a chave do cliente.', false);
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave), {
+          method: 'PATCH',
+          headers: headersSupa,
+          body: JSON.stringify({ email_permitido: email || null })
+        });
+        const dados = await res.json();
+        if (!dados.length) {
+          return mostrarMsg('cliMsg', 'Chave não encontrada ou bloqueada por política RLS.', false);
+        }
+        mostrarMsg('cliMsg', email ? 'Trava salva: ' + chave + ' -> ' + email : 'Chave liberada para qualquer e-mail!', true);
+      } catch (e) {
+        mostrarMsg('cliMsg', 'Erro ao salvar: ' + e.message, false);
+      }
+    }
+
+    async function buscarEmail() {
+      const email = document.getElementById('mailConta').value.trim().toLowerCase();
+      if (!email) return mostrarMsg('mailMsg', 'Digite o e-mail.', false);
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email) + '&select=email_conta,chaves_autorizadas', {
+          headers: headersSupa
+        });
+        const dados = await res.json();
+        if (!dados.length) {
+          return mostrarMsg('mailMsg', 'E-mail não encontrado em emails_permitidos.', false);
+        }
+        const lista = (dados[0].chaves_autorizadas || '').split(',').map(s => s.trim()).filter(Boolean);
+        [1, 2, 3, 4, 5].forEach((n, idx) => {
+          document.getElementById('ch' + n).value = lista[idx] || '';
+        });
+        mostrarMsg('mailMsg', 'E-mail carregado! Edite as chaves e clique em Salvar.', true);
+      } catch (e) {
+        mostrarMsg('mailMsg', 'Erro ao buscar: ' + e.message, false);
+      }
+    }
+
+    async function salvarEmail() {
+      const email = document.getElementById('mailConta').value.trim().toLowerCase();
+      if (!email) return mostrarMsg('mailMsg', 'Informe o e-mail.', false);
+      const chaves = [1, 2, 3, 4, 5]
+        .map(n => document.getElementById('ch' + n).value.trim())
+        .filter(Boolean);
+      const valorFinal = chaves.length ? chaves.join(', ') : null;
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email), {
+          method: 'PATCH',
+          headers: headersSupa,
+          body: JSON.stringify({ chaves_autorizadas: valorFinal })
+        });
+        const dados = await res.json();
+        if (!dados.length) {
+          return mostrarMsg('mailMsg', 'E-mail não encontrado ou bloqueado por política RLS.', false);
+        }
+        mostrarMsg('mailMsg', valorFinal ? 'E-mail restrito às chaves: ' + valorFinal : 'E-mail liberado para todas as chaves!', true);
+      } catch (e) {
+        mostrarMsg('mailMsg', 'Erro ao salvar: ' + e.message, false);
+      }
+    }
+  </script>
+</body>
+</html>
