@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financeiro & Telas — Rei dos Combos</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 16px; padding-bottom: 96px; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .topbar h1 { font-size: 1.35rem; color: #38bdf8; }
+    .btn-voltar { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 9px 14px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #f1f5f9; }
+    .alerta-pendentes { background: #451a03; border: 1px solid #d97706; border-radius: 12px; padding: 14px; margin-bottom: 16px; display: none; }
+    .alerta-pendentes h3 { color: #fbbf24; font-size: 0.98rem; margin-bottom: 8px; }
+    .pendente-item { display: flex; justify-content: space-between; align-items: center; background: #291202; padding: 8px 10px; border-radius: 8px; margin-top: 6px; gap: 8px; }
+    .pendente-chave { font-family: monospace; font-weight: bold; color: #fde68a; font-size: 0.95rem; }
+    .btn-preencher { background: #f59e0b; color: #0f172a; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 4px; }
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+    input:focus { outline: none; border-color: #38bdf8; }
+    .btn-salvar { width: 100%; margin-top: 12px; padding: 12px; background: #10b981; color: #052e16; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .btn-salvar:hover { background: #34d399; }
+    .busca-box { margin-bottom: 12px; }
+    .cliente-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cliente-info { flex: 1; min-width: 210px; }
+    .cliente-chave { font-family: monospace; font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
+    .badge-bloq { background: #dc2626; color: #fff; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+    .cliente-detalhes { font-size: 0.88rem; color: #cbd5e1; margin-top: 5px; line-height: 1.45; }
+    .ultimo-login { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+    .acoes { display: flex; gap: 6px; }
+    .btn-editar { background: #3b82f6; color: #fff; border: none; padding: 7px 11px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .btn-excluir { background: #ef4444; color: #fff; border: none; padding: 7px 11px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .rodape-fixo { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 2px solid #38bdf8; padding: 12px 16px; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+    .total-box { text-align: center; }
+    .total-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .total-valor { font-size: 1.15rem; font-weight: 800; color: #10b981; margin-top: 2px; }
+    .total-telas { color: #38bdf8; }
+    #loginOverlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
+    .login-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; width: 100%; max-width: 360px; text-align: center; }
+    .login-card h2 { margin-bottom: 14px; color: #38bdf8; }
+    .status-msg { text-align: center; font-size: 0.88rem; margin-top: 8px; min-height: 20px; color: #34d399; }
+  </style>
+</head>
+<body>
+  <div id="loginOverlay">
+    <div class="login-card">
+      <h2>🔒 Acesso Financeiro</h2>
+      <input type="password" id="senhaAdminInput" placeholder="Digite a senha do Admin" />
+      <button class="btn-salvar" onclick="verificarSenha()">Entrar</button>
+      <p id="erroLogin" style="color:#f87171; font-size:0.85rem; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="topbar">
+      <h1>💰 Financeiro & Telas</h1>
+      <a href="admin.html" class="btn-voltar">← Voltar ao Admin</a>
+    </div>
+
+    <div id="boxPendentes" class="alerta-pendentes">
+      <h3>⚠️ Chaves usando a Central sem cadastro financeiro:</h3>
+      <div id="listaPendentes"></div>
+    </div>
+
+    <div class="card">
+      <h2>Cadastrar ou Atualizar Cliente</h2>
+      <div class="form-grid">
+        <div>
+          <label for="inputChave">Chave de Acesso</label>
+          <input type="text" id="inputChave" placeholder="Ex: ABC123" />
+        </div>
+        <div>
+          <label for="inputTelas">Qtd. de Telas</label>
+          <input type="number" id="inputTelas" min="0" value="1" />
+        </div>
+        <div>
+          <label for="inputValor">Valor Pago (R$)</label>
+          <input type="number" id="inputValor" min="0" step="0.01" placeholder="Ex: 29.90" />
+        </div>
+      </div>
+      <button class="btn-salvar" onclick="salvarCliente()">💾 Salvar Registro</button>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Clientes Cadastrados (<span id="qtdClientes">0</span>)</h2>
+      <div class="busca-box">
+        <input type="text" id="filtroChave" placeholder="🔍 Filtrar por chave..." oninput="renderizarLista()" />
+      </div>
+      <div id="listaClientes">Carregando dados...</div>
+    </div>
+  </div>
+
+  <div class="rodape-fixo">
+    <div class="total-box">
+      <div class="total-label">Total de Telas</div>
+      <div class="total-valor total-telas" id="somaTelas">0</div>
+    </div>
+    <div class="total-box">
+      <div class="total-label">Receita Total</div>
+      <div class="total-valor" id="somaValor">R$ 0,00</div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = 'https://' + 'cesjonqvjlfduyxitpxv' + '.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SENHA_ADMIN = 'ReiAdmin2026';
+
+    let clientesCache = [];
+    let ultimoAcessoPorChave = {};
+
+    function verificarSenha() {
+      const val = document.getElementById('senhaAdminInput').value;
+      if (val === SENHA_ADMIN) {
+        sessionStorage.setItem('rei_admin_auth', 'ok');
+        document.getElementById('loginOverlay').style.display = 'none';
+        carregarDados();
+      } else {
+        document.getElementById('erroLogin').textContent = 'Senha incorreta.';
+      }
+    }
+
+    if (sessionStorage.getItem('rei_admin_auth') === 'ok') {
+      document.getElementById('loginOverlay').style.display = 'none';
+      window.addEventListener('DOMContentLoaded', carregarDados);
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatarData(isoString) {
+      if (!isoString) return 'Nunca acessou';
+      const d = new Date(isoString);
+      return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function normalizarChaveLimpa(chave) {
+      return String(chave || '').trim().replace(/^BLOQ-/i, '').toUpperCase();
+    }
+
+    async function carregarDados() {
+      const [{ data: clientes, error: errCli }, { data: codigos, error: errCod }] = await Promise.all([
+        sb.from('Clientes').select('chave, email_permitido, telas, valor_pago'),
+        sb.from('Códigos').select('chave, created_at').order('created_at', { ascending: false }).limit(1000)
+      ]);
+
+      if (errCli) {
+        document.getElementById('listaClientes').textContent = 'Erro ao carregar clientes: ' + errCli.message;
+        return;
+      }
+
+      ultimoAcessoPorChave = {};
+      const chavesNasBuscas = new Set();
+
+      (codigos || []).forEach(reg => {
+        const ch = normalizarChaveLimpa(reg.chave);
+        if (!ch) return;
+        chavesNasBuscas.add(ch);
+        if (!ultimoAcessoPorChave[ch] && reg.created_at) {
+          ultimoAcessoPorChave[ch] = reg.created_at;
+        }
+      });
+
+      clientesCache = (clientes || []).sort((a, b) => String(a.chave).localeCompare(String(b.chave)));
+
+      const chavesCadastradasFinanceiro = new Set(
+        clientesCache
+          .filter(c => Number(c.telas || 0) > 0 || Number(c.valor_pago || 0) > 0)
+          .map(c => normalizarChaveLimpa(c.chave))
+      );
+
+      const pendentes = [...chavesNasBuscas].filter(ch => ch !== '17902899' && !chavesCadastradasFinanceiro.has(ch));
+      renderizarPendentes(pendentes);
+      renderizarLista();
+    }
+
+    function renderizarPendentes(pendentes) {
+      const box = document.getElementById('boxPendentes');
+      const lista = document.getElementById('listaPendentes');
+      if (!pendentes.length) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      lista.innerHTML = pendentes.map(ch => `
+        <div class="pendente-item">
+          <span class="pendente-chave">${ch}</span>
+          <button class="btn-preencher" onclick="preencherFormulario('${ch}', 1, '')">Preencher agora</button>
+        </div>
+      `).join('');
+    }
+
+    function preencherFormulario(chave, telas, valor) {
+      document.getElementById('inputChave').value = chave;
+      document.getElementById('inputTelas').value = telas ?? 1;
+      document.getElementById('inputValor').value = valor ?? '';
+      document.getElementById('inputTelas').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderizarLista() {
+      const filtro = (document.getElementById('filtroChave').value || '').trim().toUpperCase();
+      const filtrados = clientesCache.filter(c => String(c.chave || '').toUpperCase().includes(filtro));
+
+      let totalTelas = 0;
+      let totalValor = 0;
+
+      clientesCache.forEach(c => {
+        totalTelas += Number(c.telas || 0);
+        totalValor += Number(c.valor_pago || 0);
+      });
+
+      document.getElementById('somaTelas').textContent = totalTelas;
+      document.getElementById('somaValor').textContent = formatarMoeda(totalValor);
+      document.getElementById('qtdClientes').textContent = filtrados.length;
+
+      const container = document.getElementById('listaClientes');
+      if (!filtrados.length) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:0.9rem;">Nenhum cliente encontrado.</p>';
+        return;
+      }
+
+      container.innerHTML = filtrados.map(c => {
+        const bloqueado = /^BLOQ-/i.test(c.chave || '');
+        const chaveLimpa = normalizarChaveLimpa(c.chave);
+        const ultimoLogin = formatarData(ultimoAcessoPorChave[chaveLimpa]);
+        const telas = Number(c.telas || 0);
+        const valor = Number(c.valor_pago || 0);
+
+        return `
+          <div class="cliente-item">
+            <div class="cliente-info">
+              <div class="cliente-chave">
+                ${c.chave}
+                ${bloqueado ? '<span class="badge-bloq">BLOQUEADO</span>' : ''}
+              </div>
+              <div class="cliente-detalhes">
+                📺 <strong>${telas}</strong> tela(s) &nbsp;|&nbsp; 💵 <strong>${formatarMoeda(valor)}</strong>
+              </div>
+              <div class="ultimo-login">🕒 Último login Central: ${ultimoLogin}</div>
+            </div>
+            <div class="acoes">
+              <button class="btn-editar" onclick="preencherFormulario('${c.chave}', ${telas}, ${valor})">Editar</button>
+              <button class="btn-excluir" onclick="excluirCliente('${c.chave}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function salvarCliente() {
+      const chaveRaw = document.getElementById('inputChave').value.trim();
+      const telas = parseInt(document.getElementById('inputTelas').value, 10) || 0;
+      const valorPago = parseFloat(String(document.getElementById('inputValor').value).replace(',', '.')) || 0;
+      const status = document.getElementById('statusMsg');
+
+      if (!chaveRaw) {
+        status.style.color = '#f87171';
+        status.textContent = 'Informe a chave do cliente.';
+        return;
+      }
+
+      status.style.color = '#38bdf8';
+      status.textContent = 'Salvando...';
+
+      const existente = clientesCache.find(c => normalizarChaveLimpa(c.chave) === normalizarChaveLimpa(chaveRaw));
+      let erroOp = null;
+
+      if (existente) {
+        const { error } = await sb
+          .from('Clientes')
+          .update({ telas: telas, valor_pago: valorPago })
+          .eq('chave', existente.chave);
+        erroOp = error;
+      } else {
+        const { error } = await sb
+          .from('Clientes')
+          .insert({ chave: chaveRaw, telas: telas, valor_pago: valorPago });
+        erroOp = error;
+      }
+
+      if (erroOp) {
+        status.style.color = '#f87171';
+        status.textContent = 'Erro ao salvar: ' + erroOp.message;
+        return;
+      }
+
+      status.style.color = '#34d399';
+      status.textContent = '✅ Salvo com sucesso!';
+      document.getElementById('inputChave').value = '';
+      document.getElementById('inputTelas').value = '1';
+      document.getElementById('inputValor').value = '';
+      await carregarDados();
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    }
+
+    async function excluirCliente(chave) {
+      if (!confirm('Deseja realmente excluir a chave ' + chave + '?')) return;
+      const { error } = await sb.from('Clientes').delete().eq('chave', chave);
+      if (error) {
+        alert('Erro ao excluir: ' + error.message);
+        return;
+      }
+      await carregarDados();
+    }
+  </script>
+</body>
+</html>
