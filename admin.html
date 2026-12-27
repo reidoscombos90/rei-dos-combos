@@ -13,29 +13,42 @@
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
     .card { background: #18181f; border: 1px solid #272732; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
     .card h2 { font-size: 1rem; color: #f87171; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .radar-card { background: #261409; border: 1px solid #ea580c; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .radar-card h2 { font-size: 0.98rem; color: #fb923c; margin-bottom: 8px; }
+    .radar-item { background: #180d06; border: 1px solid #9a3412; border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .radar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .radar-emails { font-size: 0.8rem; color: #fed7aa; margin-top: 6px; line-height: 1.4; word-break: break-all; }
+    .radar-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .top-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+    .btn-fin { flex: 1; display: block; text-align: center; background: linear-gradient(135deg, #059669, #047857); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.92rem; box-shadow: 0 3px 10px rgba(5,150,105,0.3); }
     label { display: block; font-size: 0.8rem; color: #a1a1aa; margin-bottom: 5px; margin-top: 10px; }
     input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #323240; background: #101015; color: #fff; font-size: 0.95rem; outline: none; }
     input:focus { border-color: #ef4444; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 12px; transition: 0.2s; }
     .btn-red { background: #dc2626; color: #fff; }
     .btn-red:active { background: #991b1b; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-orange { background: #d97706; color: #fff; }
     .btn-dark { background: #272732; color: #e4e4e7; }
     .btn-small { padding: 8px 12px; font-size: 0.82rem; width: auto; margin-top: 0; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab { flex: 1; padding: 11px 6px; border-radius: 10px; border: 1px solid #272732; background: #18181f; color: #a1a1aa; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-align: center; }
+    .btn-xs { padding: 6px 10px; font-size: 0.78rem; width: auto; margin-top: 0; border-radius: 7px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 11px 4px; border-radius: 10px; border: 1px solid #272732; background: #18181f; color: #a1a1aa; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-align: center; }
     .tab.active { background: #dc2626; color: #fff; border-color: #dc2626; }
     .hidden { display: none !important; }
     .msg { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 0.85rem; text-align: center; }
     .msg.ok { background: rgba(22, 163, 74, 0.2); border: 1px solid #16a34a; color: #86efac; }
     .msg.err { background: rgba(220, 38, 38, 0.2); border: 1px solid #dc2626; color: #fca5a5; }
     .log-item { background: #121218; border: 1px solid #262630; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .badge-code { background: #dc2626; color: #fff; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.9rem; letter-spacing: 1px; }
+    .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .badge-code { background: #dc2626; color: #fff; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.85rem; letter-spacing: 0.5px; }
+    .badge-warn { background: #d97706; color: #fff; font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; }
     .badge-key { background: #27273a; color: #fbbf24; font-weight: 700; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
     .log-email { font-size: 0.88rem; color: #e4e4e7; word-break: break-all; }
     .log-date { font-size: 0.75rem; color: #71717a; margin-top: 4px; }
     .row-flex { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
     .hint { font-size: 0.76rem; color: #71717a; margin-top: 5px; line-height: 1.35; }
+    .bloq-box { background: #121218; border: 1px solid #262630; border-radius: 10px; padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   </style>
 </head>
 <body>
@@ -54,23 +67,23 @@
     </div>
 
     <div id="painelBox" class="hidden">
+      <div class="top-actions">
+        <a href="financeiro.html" class="btn-fin">💰 Abrir Financeiro & Telas</a>
+      </div>
+
+      <div id="radarBox" class="radar-card hidden">
+        <h2>🚨 Radar (15 dias): Chaves com 3+ E-mails Cadastrados</h2>
+        <p class="hint" style="color:#fdba74; margin-top:0;">Ignora chave 17902899, chaves BLOQ- e tentativas não cadastradas.</p>
+        <div id="listaRadar"></div>
+      </div>
+
       <div class="tabs">
-        <button class="tab active" id="tabBtn1" onclick="mudarAba(1)">📋 Histórico</button>
-        <button class="tab" id="tabBtn2" onclick="mudarAba(2)">🔑 Cliente</button>
-        <button class="tab" id="tabBtn3" onclick="mudarAba(3)">📧 E-mail (5)</button>
+        <button class="tab active" id="tabBtn1" onclick="mudarAba(1)">🔑 Cliente</button>
+        <button class="tab" id="tabBtn2" onclick="mudarAba(2)">📧 E-mail (5)</button>
+        <button class="tab" id="tabBtn3" onclick="mudarAba(3)">🚫 Bloqueio</button>
       </div>
 
       <div id="aba1" class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0;">📋 Últimas Consultas</h2>
-          <button class="btn btn-dark btn-small" onclick="carregarHistorico()">Atualizar</button>
-        </div>
-        <input type="text" id="filtroLog" placeholder="Filtrar por chave, e-mail ou código..." oninput="filtrarHistorico()" />
-        <p class="hint" style="margin-bottom:12px;">Mostrando os últimos 100 registros gravados.</p>
-        <div id="listaLogs">Carregando...</div>
-      </div>
-
-      <div id="aba2" class="card hidden">
         <h2>🔑 Travar / Atualizar E-mail do Cliente</h2>
         <p class="hint">Vincule uma chave a um único e-mail. Para liberar a chave para qualquer e-mail novamente, deixe o campo de e-mail vazio e salve.</p>
         <label for="cliChave">Chave do Cliente</label>
@@ -84,22 +97,47 @@
         <div id="cliMsg" class="msg hidden"></div>
       </div>
 
-      <div id="aba3" class="card hidden">
-        <h2>📧 Limitar E-mail a até 5 Chaves</h2>
-        <p class="hint">Durante manutenções, restrinja um e-mail para aceitar apenas até 5 chaves específicas. Deixe vazio para liberar geral.</p>
+      <div id="aba2" class="card hidden">
+        <h2>📧 Limitar E-mail a até 5 Chaves (Expira em 15 dias)</h2>
+        <p class="hint">Restringe um e-mail a até 5 chaves específicas por 15 dias. Após 15 dias, o painel limpa a trava automaticamente. Deixe vazio para liberar agora.</p>
         <label for="mailConta">E-mail Cadastrado</label>
         <div class="row-flex">
           <input type="email" id="mailConta" placeholder="conta@gmail.com" style="margin:0;" />
           <button class="btn btn-dark btn-small" onclick="buscarEmail()">Buscar</button>
         </div>
+        <div id="expiraInfo" class="hint" style="color:#38bdf8; margin-top:6px;"></div>
         <label>Chaves Autorizadas (máx. 5)</label>
         <input type="text" class="ch-input" id="ch1" placeholder="Chave 1 (ex: RC-01)" style="margin-bottom:6px;" />
         <input type="text" class="ch-input" id="ch2" placeholder="Chave 2 (opcional)" style="margin-bottom:6px;" />
         <input type="text" class="ch-input" id="ch3" placeholder="Chave 3 (opcional)" style="margin-bottom:6px;" />
         <input type="text" class="ch-input" id="ch4" placeholder="Chave 4 (opcional)" style="margin-bottom:6px;" />
         <input type="text" class="ch-input" id="ch5" placeholder="Chave 5 (opcional)" />
-        <button class="btn btn-red" onclick="salvarEmail()">Salvar Trava do E-mail</button>
+        <button class="btn btn-red" onclick="salvarEmail()">Salvar Trava por 15 Dias</button>
         <div id="mailMsg" class="msg hidden"></div>
+      </div>
+
+      <div id="aba3" class="card hidden">
+        <h2>🚫 Bloquear / Desbloquear Login</h2>
+        <p class="hint">Suspende ou reativa imediatamente uma chave usando o prefixo <strong>BLOQ-</strong> na tabela Clientes.</p>
+        <label for="bloqChaveInput">Chave do Cliente</label>
+        <div class="row-flex">
+          <input type="text" id="bloqChaveInput" placeholder="Ex: RC-102" style="margin:0;" />
+          <button class="btn btn-red btn-small" onclick="alternarBloqueioInput(true)">Bloquear</button>
+          <button class="btn btn-green btn-small" onclick="alternarBloqueioInput(false)">Desbloquear</button>
+        </div>
+        <div id="bloqMsg" class="msg hidden"></div>
+        <label style="margin-top:16px;">Chaves Bloqueadas Atualmente</label>
+        <div id="listaBloqueados"><p class="hint">Carregando...</p></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">📋 Histórico de Consultas</h2>
+          <button class="btn btn-dark btn-small" onclick="carregarTudo()">Atualizar</button>
+        </div>
+        <input type="text" id="filtroLog" placeholder="Filtrar por chave, e-mail ou código..." oninput="filtrarHistorico()" />
+        <p class="hint" style="margin-bottom:12px;">Mostrando os últimos registros gravados na base.</p>
+        <div id="listaLogs">Carregando...</div>
       </div>
     </div>
   </div>
@@ -117,17 +155,25 @@
       'Prefer': 'return=representation'
     };
 
+    function iniciarPainel() {
+      document.getElementById('loginMsg').classList.add('hidden');
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('painelBox').classList.remove('hidden');
+      carregarTudo();
+    }
+
     function fazerLogin() {
       const digitada = document.getElementById('adminPass').value.trim();
-      const msg = document.getElementById('loginMsg');
       if (digitada === SENHA_ADMIN) {
-        msg.classList.add('hidden');
-        document.getElementById('loginBox').classList.add('hidden');
-        document.getElementById('painelBox').classList.remove('hidden');
-        carregarHistorico();
+        sessionStorage.setItem('rei_admin_auth', 'ok');
+        iniciarPainel();
       } else {
-        msg.classList.remove('hidden');
+        document.getElementById('loginMsg').classList.remove('hidden');
       }
+    }
+
+    if (sessionStorage.getItem('rei_admin_auth') === 'ok') {
+      window.addEventListener('DOMContentLoaded', iniciarPainel);
     }
 
     function mudarAba(n) {
@@ -144,11 +190,41 @@
       el.classList.remove('hidden');
     }
 
-    async function carregarHistorico() {
+    async function carregarTudo() {
+      await limparTravasExpiradas();
+      await Promise.all([carregarHistoricoERadar(), carregarBloqueados()]);
+    }
+
+    async function limparTravasExpiradas() {
+      try {
+        const agoraIso = new Date().toISOString();
+        const res = await fetch(
+          SUPA_URL + '/rest/v1/emails_permitidos?chaves_expira_em=lt.' + encodeURIComponent(agoraIso) + '&chaves_autorizadas=not.is.null&select=email_conta',
+          { headers: headersSupa }
+        );
+        const vencidos = await res.json();
+        if (Array.isArray(vencidos) && vencidos.length) {
+          for (const item of vencidos) {
+            await fetch(
+              SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(item.email_conta),
+              {
+                method: 'PATCH',
+                headers: headersSupa,
+                body: JSON.stringify({ chaves_autorizadas: null, chaves_expira_em: null })
+              }
+            );
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao limpar expirados:', e);
+      }
+    }
+
+    async function carregarHistoricoERadar() {
       const box = document.getElementById('listaLogs');
       box.innerHTML = 'Carregando registros...';
       try {
-        const res = await fetch(SUPA_URL + '/rest/v1/C%C3%B3digos?select=*&order=created_at.desc&limit=100', {
+        const res = await fetch(SUPA_URL + '/rest/v1/C%C3%B3digos?select=*&order=created_at.desc&limit=500', {
           headers: headersSupa
         });
         const dados = await res.json();
@@ -157,10 +233,80 @@
           return;
         }
         todosLogs = dados;
-        renderizarLogs(todosLogs);
+        processarRadar15Dias(todosLogs);
+        renderizarLogs(todosLogs.slice(0, 120));
       } catch (e) {
         box.innerHTML = '<div class="msg err">Falha de conexão: ' + e.message + '</div>';
       }
+    }
+
+    function processarRadar15Dias(logs) {
+      const limite15Dias = Date.now() - (15 * 24 * 60 * 60 * 1000);
+      const mapa = {};
+
+      logs.forEach(item => {
+        if (!item.created_at) return;
+        const ts = new Date(item.created_at).getTime();
+        if (ts < limite15Dias) return;
+
+        const chaveRaw = String(item.chave || '').trim();
+        if (!chaveRaw || chaveRaw === '17902899' || /^BLOQ-/i.test(chaveRaw)) return;
+
+        const cod = String(item.Codigo || '').trim().toUpperCase();
+        if (cod === 'NAO_CADASTRADO') return;
+
+        const email = String(item.email_consultado || '').trim().toLowerCase();
+        if (!email) return;
+
+        const keyNorm = chaveRaw.toUpperCase();
+        if (!mapa[keyNorm]) {
+          mapa[keyNorm] = { chaveOriginal: chaveRaw, emails: new Set() };
+        }
+        mapa[keyNorm].emails.add(email);
+      });
+
+      const suspeitos = Object.values(mapa)
+        .filter(obj => obj.emails.size >= 3)
+        .sort((a, b) => b.emails.size - a.emails.size);
+
+      const radarBox = document.getElementById('radarBox');
+      const listaRadar = document.getElementById('listaRadar');
+
+      if (!suspeitos.length) {
+        radarBox.classList.add('hidden');
+        return;
+      }
+
+      radarBox.classList.remove('hidden');
+      listaRadar.innerHTML = suspeitos.map(s => {
+        const listaEmails = [...s.emails].join(', ');
+        return `
+          <div class="radar-item">
+            <div class="radar-top">
+              <span class="badge-key">🔑 ${s.chaveOriginal}</span>
+              <span class="badge-warn">${s.emails.size} e-mails em 15d</span>
+            </div>
+            <div class="radar-emails">📧 ${listaEmails}</div>
+            <div class="radar-actions">
+              <button class="btn btn-orange btn-xs" onclick="prepararTravaCliente('${s.chaveOriginal}')">Travar 1 E-mail</button>
+              <button class="btn btn-red btn-xs" onclick="bloquearDireto('${s.chaveOriginal}')">Bloquear Login</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function prepararTravaCliente(chave) {
+      mudarAba(1);
+      document.getElementById('cliChave').value = chave;
+      buscarCliente();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function bloquearDireto(chave) {
+      if (!confirm('Bloquear agora a chave ' + chave + '?')) return;
+      mudarAba(3);
+      await aplicarBloqueio(chave, true, 'bloqMsg');
     }
 
     function renderizarLogs(lista) {
@@ -176,11 +322,12 @@
         const chaveTxt = item.chave || 'Sem chave';
         const emailTxt = item.email_consultado || 'Sem e-mail';
         const codTxt = item.Codigo || '----';
+        const isAviso = codTxt === 'NAO_CADASTRADO' || codTxt === 'SEM_COD';
         return `
           <div class="log-item">
             <div class="log-top">
               <span class="badge-key">🔑 ${chaveTxt}</span>
-              <span class="badge-code">${codTxt}</span>
+              <span class="${isAviso ? 'badge-warn' : 'badge-code'}">${codTxt}</span>
             </div>
             <div class="log-email">📧 ${emailTxt}</div>
             <div class="log-date">🕒 ${dataFmt}</div>
@@ -191,15 +338,14 @@
 
     function filtrarHistorico() {
       const termo = document.getElementById('filtroLog').value.trim().toLowerCase();
-      if (!termo) return renderizarLogs(todosLogs);
+      if (!termo) return renderizarLogs(todosLogs.slice(0, 120));
       const filtrados = todosLogs.filter(i =>
         (i.chave || '').toLowerCase().includes(termo) ||
         (i.email_consultado || '').toLowerCase().includes(termo) ||
         (i.Codigo || '').toLowerCase().includes(termo)
       );
-      renderizarLogs(filtrados);
+      renderizarLogs(filtrados.slice(0, 150));
     }
-
     async function buscarCliente() {
       const chave = document.getElementById('cliChave').value.trim();
       if (!chave) return mostrarMsg('cliMsg', 'Digite a chave do cliente.', false);
@@ -240,9 +386,11 @@
 
     async function buscarEmail() {
       const email = document.getElementById('mailConta').value.trim().toLowerCase();
+      const infoEl = document.getElementById('expiraInfo');
+      infoEl.textContent = '';
       if (!email) return mostrarMsg('mailMsg', 'Digite o e-mail.', false);
       try {
-        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email) + '&select=email_conta,chaves_autorizadas', {
+        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email) + '&select=email_conta,chaves_autorizadas,chaves_expira_em', {
           headers: headersSupa
         });
         const dados = await res.json();
@@ -253,6 +401,9 @@
         [1, 2, 3, 4, 5].forEach((n, idx) => {
           document.getElementById('ch' + n).value = lista[idx] || '';
         });
+        if (dados[0].chaves_expira_em && lista.length) {
+          infoEl.textContent = '⏳ Trava válida até: ' + new Date(dados[0].chaves_expira_em).toLocaleString('pt-BR');
+        }
         mostrarMsg('mailMsg', 'E-mail carregado! Edite as chaves e clique em Salvar.', true);
       } catch (e) {
         mostrarMsg('mailMsg', 'Erro ao buscar: ' + e.message, false);
@@ -266,19 +417,74 @@
         .map(n => document.getElementById('ch' + n).value.trim())
         .filter(Boolean);
       const valorFinal = chaves.length ? chaves.join(', ') : null;
+      const expiraIso = valorFinal ? new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString() : null;
       try {
         const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email), {
           method: 'PATCH',
           headers: headersSupa,
-          body: JSON.stringify({ chaves_autorizadas: valorFinal })
+          body: JSON.stringify({ chaves_autorizadas: valorFinal, chaves_expira_em: expiraIso })
         });
         const dados = await res.json();
         if (!dados.length) {
           return mostrarMsg('mailMsg', 'E-mail não encontrado ou bloqueado por política RLS.', false);
         }
-        mostrarMsg('mailMsg', valorFinal ? 'E-mail restrito às chaves: ' + valorFinal : 'E-mail liberado para todas as chaves!', true);
+        document.getElementById('expiraInfo').textContent = expiraIso
+          ? '⏳ Trava válida até: ' + new Date(expiraIso).toLocaleString('pt-BR')
+          : '';
+        mostrarMsg('mailMsg', valorFinal ? 'E-mail restrito por 15 dias às chaves: ' + valorFinal : 'E-mail liberado para todas as chaves!', true);
       } catch (e) {
         mostrarMsg('mailMsg', 'Erro ao salvar: ' + e.message, false);
+      }
+    }
+
+    async function carregarBloqueados() {
+      const box = document.getElementById('listaBloqueados');
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/Clientes?chave=ilike.BLOQ-%25&select=chave', {
+          headers: headersSupa
+        });
+        const dados = await res.json();
+        if (!Array.isArray(dados) || !dados.length) {
+          box.innerHTML = '<p class="hint">Nenhuma chave bloqueada no momento.</p>';
+          return;
+        }
+        box.innerHTML = dados.map(c => `
+          <div class="bloq-box">
+            <span class="badge-key">🚫 ${c.chave}</span>
+            <button class="btn btn-green btn-xs" onclick="aplicarBloqueio('${c.chave}', false, 'bloqMsg')">Desbloquear</button>
+          </div>
+        `).join('');
+      } catch (e) {
+        box.innerHTML = '<p class="hint">Erro ao listar bloqueados.</p>';
+      }
+    }
+
+    async function alternarBloqueioInput(bloquear) {
+      const chave = document.getElementById('bloqChaveInput').value.trim();
+      if (!chave) return mostrarMsg('bloqMsg', 'Digite a chave.', false);
+      await aplicarBloqueio(chave, bloquear, 'bloqMsg');
+    }
+
+    async function aplicarBloqueio(chaveInformada, bloquear, msgId) {
+      const limpa = chaveInformada.replace(/^BLOQ-/i, '').trim();
+      const alvoAtual = bloquear ? limpa : 'BLOQ-' + limpa;
+      const novoValor = bloquear ? 'BLOQ-' + limpa : limpa;
+
+      try {
+        const res = await fetch(SUPA_URL + '/rest/v1/Clientes?chave=ilike.' + encodeURIComponent(alvoAtual), {
+          method: 'PATCH',
+          headers: headersSupa,
+          body: JSON.stringify({ chave: novoValor })
+        });
+        const dados = await res.json();
+        if (!dados.length) {
+          return mostrarMsg(msgId, 'Chave "' + alvoAtual + '" não encontrada no estado esperado.', false);
+        }
+        document.getElementById('bloqChaveInput').value = '';
+        mostrarMsg(msgId, bloquear ? '🚫 Chave bloqueada: ' + novoValor : '✅ Chave desbloqueada: ' + novoValor, true);
+        await carregarBloqueados();
+      } catch (e) {
+        mostrarMsg(msgId, 'Erro ao atualizar bloqueio: ' + e.message, false);
       }
     }
   </script>
