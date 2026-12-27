@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Financeiro & Telas — Rei dos Combos</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background: #0f172a; color: #f8fafc; padding: 16px; padding-bottom: 96px; }
@@ -52,7 +51,7 @@
     <div class="login-card">
       <h2>🔒 Acesso Financeiro</h2>
       <input type="password" id="senhaAdminInput" placeholder="Digite a senha do Admin" />
-      <button class="btn-salvar" onclick="verificarSenha()">Entrar</button>
+      <button type="button" class="btn-salvar" onclick="verificarSenha()">Entrar</button>
       <p id="erroLogin" style="color:#f87171; font-size:0.85rem; margin-top:8px;"></p>
     </div>
   </div>
@@ -84,7 +83,7 @@
           <input type="number" id="inputValor" min="0" step="0.01" placeholder="Ex: 29.90" />
         </div>
       </div>
-      <button class="btn-salvar" onclick="salvarCliente()">💾 Salvar Registro</button>
+      <button type="button" class="btn-salvar" onclick="salvarCliente()">💾 Salvar Registro</button>
       <div id="statusMsg" class="status-msg"></div>
     </div>
 
@@ -108,28 +107,37 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = 'https://' + 'cesjonqvjlfduyxitpxv' + '.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPA_URL = 'https://' + 'cesjonqvjlfduyxitpxv' + '.supabase.co';
+    const SUPA_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
     const SENHA_ADMIN = 'ReiAdmin2026';
+
+    const headersSupa = {
+      'apikey': SUPA_KEY,
+      'Authorization': 'Bearer ' + SUPA_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
 
     let clientesCache = [];
     let ultimoAcessoPorChave = {};
 
+    function abrirPainelFinanceiro() {
+      document.getElementById('loginOverlay').style.display = 'none';
+      carregarDados();
+    }
+
     function verificarSenha() {
-      const val = document.getElementById('senhaAdminInput').value;
+      const val = document.getElementById('senhaAdminInput').value.trim();
       if (val === SENHA_ADMIN) {
         sessionStorage.setItem('rei_admin_auth', 'ok');
-        document.getElementById('loginOverlay').style.display = 'none';
-        carregarDados();
+        abrirPainelFinanceiro();
       } else {
         document.getElementById('erroLogin').textContent = 'Senha incorreta.';
       }
     }
 
     if (sessionStorage.getItem('rei_admin_auth') === 'ok') {
-      document.getElementById('loginOverlay').style.display = 'none';
-      window.addEventListener('DOMContentLoaded', carregarDados);
+      abrirPainelFinanceiro();
     }
 
     function formatarMoeda(valor) {
@@ -147,41 +155,47 @@
     }
 
     async function carregarDados() {
-      const [{ data: clientes, error: errCli }, { data: codigos, error: errCod }] = await Promise.all([
-        sb.from('Clientes').select('chave, email_permitido, telas, valor_pago'),
-        sb.from('Códigos').select('chave, created_at').order('created_at', { ascending: false }).limit(1000)
-      ]);
+      try {
+        const [resCli, resCod] = await Promise.all([
+          fetch(SUPA_URL + '/rest/v1/Clientes?select=chave,email_permitido,telas,valor_pago', { headers: headersSupa }),
+          fetch(SUPA_URL + '/rest/v1/C%C3%B3digos?select=chave,created_at&order=created_at.desc&limit=1000', { headers: headersSupa })
+        ]);
 
-      if (errCli) {
-        document.getElementById('listaClientes').textContent = 'Erro ao carregar clientes: ' + errCli.message;
-        return;
-      }
+        const clientes = await resCli.json();
+        const codigos = await resCod.json();
 
-      ultimoAcessoPorChave = {};
-      const chavesNasBuscas = new Set();
-
-      (codigos || []).forEach(reg => {
-        const ch = normalizarChaveLimpa(reg.chave);
-        if (!ch) return;
-        chavesNasBuscas.add(ch);
-        if (!ultimoAcessoPorChave[ch] && reg.created_at) {
-          ultimoAcessoPorChave[ch] = reg.created_at;
+        if (!Array.isArray(clientes)) {
+          document.getElementById('listaClientes').textContent = 'Erro ao carregar clientes.';
+          return;
         }
-      });
 
-      clientesCache = (clientes || []).sort((a, b) => String(a.chave).localeCompare(String(b.chave)));
+        ultimoAcessoPorChave = {};
+        const chavesNasBuscas = new Set();
 
-      const chavesCadastradasFinanceiro = new Set(
-        clientesCache
-          .filter(c => Number(c.telas || 0) > 0 || Number(c.valor_pago || 0) > 0)
-          .map(c => normalizarChaveLimpa(c.chave))
-      );
+        (Array.isArray(codigos) ? codigos : []).forEach(reg => {
+          const ch = normalizarChaveLimpa(reg.chave);
+          if (!ch) return;
+          chavesNasBuscas.add(ch);
+          if (!ultimoAcessoPorChave[ch] && reg.created_at) {
+            ultimoAcessoPorChave[ch] = reg.created_at;
+          }
+        });
 
-      const pendentes = [...chavesNasBuscas].filter(ch => ch !== '17902899' && !chavesCadastradasFinanceiro.has(ch));
-      renderizarPendentes(pendentes);
-      renderizarLista();
+        clientesCache = clientes.sort((a, b) => String(a.chave).localeCompare(String(b.chave)));
+
+        const chavesCadastradasFinanceiro = new Set(
+          clientesCache
+            .filter(c => Number(c.telas || 0) > 0 || Number(c.valor_pago || 0) > 0)
+            .map(c => normalizarChaveLimpa(c.chave))
+        );
+
+        const pendentes = [...chavesNasBuscas].filter(ch => ch !== '17902899' && !chavesCadastradasFinanceiro.has(ch));
+        renderizarPendentes(pendentes);
+        renderizarLista();
+      } catch (e) {
+        document.getElementById('listaClientes').textContent = 'Falha de conexão: ' + e.message;
+      }
     }
-
     function renderizarPendentes(pendentes) {
       const box = document.getElementById('boxPendentes');
       const lista = document.getElementById('listaPendentes');
@@ -193,7 +207,7 @@
       lista.innerHTML = pendentes.map(ch => `
         <div class="pendente-item">
           <span class="pendente-chave">${ch}</span>
-          <button class="btn-preencher" onclick="preencherFormulario('${ch}', 1, '')">Preencher agora</button>
+          <button type="button" class="btn-preencher" onclick="preencherFormulario('${ch}', 1, '')">Preencher agora</button>
         </div>
       `).join('');
     }
@@ -248,8 +262,8 @@
               <div class="ultimo-login">🕒 Último login Central: ${ultimoLogin}</div>
             </div>
             <div class="acoes">
-              <button class="btn-editar" onclick="preencherFormulario('${c.chave}', ${telas}, ${valor})">Editar</button>
-              <button class="btn-excluir" onclick="excluirCliente('${c.chave}')">Excluir</button>
+              <button type="button" class="btn-editar" onclick="preencherFormulario('${c.chave}', ${telas}, ${valor})">Editar</button>
+              <button type="button" class="btn-excluir" onclick="excluirCliente('${c.chave}')">Excluir</button>
             </div>
           </div>
         `;
@@ -272,44 +286,54 @@
       status.textContent = 'Salvando...';
 
       const existente = clientesCache.find(c => normalizarChaveLimpa(c.chave) === normalizarChaveLimpa(chaveRaw));
-      let erroOp = null;
 
-      if (existente) {
-        const { error } = await sb
-          .from('Clientes')
-          .update({ telas: telas, valor_pago: valorPago })
-          .eq('chave', existente.chave);
-        erroOp = error;
-      } else {
-        const { error } = await sb
-          .from('Clientes')
-          .insert({ chave: chaveRaw, telas: telas, valor_pago: valorPago });
-        erroOp = error;
-      }
+      try {
+        let res;
+        if (existente) {
+          res = await fetch(SUPA_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(existente.chave), {
+            method: 'PATCH',
+            headers: headersSupa,
+            body: JSON.stringify({ telas: telas, valor_pago: valorPago })
+          });
+        } else {
+          res = await fetch(SUPA_URL + '/rest/v1/Clientes', {
+            method: 'POST',
+            headers: headersSupa,
+            body: JSON.stringify({ chave: chaveRaw, telas: telas, valor_pago: valorPago })
+          });
+        }
 
-      if (erroOp) {
+        const dados = await res.json();
+        if (!res.ok || !Array.isArray(dados) || !dados.length) {
+          status.style.color = '#f87171';
+          status.textContent = 'Erro ao salvar. Verifique as colunas telas e valor_pago no Supabase.';
+          return;
+        }
+
+        status.style.color = '#34d399';
+        status.textContent = '✅ Salvo com sucesso!';
+        document.getElementById('inputChave').value = '';
+        document.getElementById('inputTelas').value = '1';
+        document.getElementById('inputValor').value = '';
+        await carregarDados();
+        setTimeout(() => { status.textContent = ''; }, 3000);
+      } catch (e) {
         status.style.color = '#f87171';
-        status.textContent = 'Erro ao salvar: ' + erroOp.message;
-        return;
+        status.textContent = 'Falha de conexão: ' + e.message;
       }
-
-      status.style.color = '#34d399';
-      status.textContent = '✅ Salvo com sucesso!';
-      document.getElementById('inputChave').value = '';
-      document.getElementById('inputTelas').value = '1';
-      document.getElementById('inputValor').value = '';
-      await carregarDados();
-      setTimeout(() => { status.textContent = ''; }, 3000);
     }
 
     async function excluirCliente(chave) {
       if (!confirm('Deseja realmente excluir a chave ' + chave + '?')) return;
-      const { error } = await sb.from('Clientes').delete().eq('chave', chave);
-      if (error) {
-        alert('Erro ao excluir: ' + error.message);
-        return;
+      try {
+        await fetch(SUPA_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave), {
+          method: 'DELETE',
+          headers: headersSupa
+        });
+        await carregarDados();
+      } catch (e) {
+        alert('Erro ao excluir: ' + e.message);
       }
-      await carregarDados();
     }
   </script>
 </body>
