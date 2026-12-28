@@ -158,19 +158,22 @@
 
         if (Array.isArray(clientes)) {
           clientes.forEach(cli => {
+            const chaveStr = String(cli.chave || '').trim();
+            if (chaveStr.startsWith('BLOQ-')) return;
+
             const telas = Number(cli.telas || 0);
             const valor = Number(cli.valor_pago || 0);
-            const chaveStr = String(cli.chave || '').trim();
 
             if (telas > 0 || valor > 0) {
               ativos.push(cli);
               somaValor += valor;
               somaTelas += telas;
-            } else if (chavesComConsulta.has(chaveStr) && !chaveStr.startsWith('BLOQ-') && chaveStr !== '17902899') {
+            } else if (chavesComConsulta.has(chaveStr) && chaveStr !== '17902899') {
               pendentes.push(cli);
             }
           });
         }
+
 
         document.getElementById('total-valor').textContent = formatarMoeda(somaValor);
         document.getElementById('total-telas').textContent = somaTelas;
