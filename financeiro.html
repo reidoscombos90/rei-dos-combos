@@ -343,6 +343,55 @@
         alert('Erro ao zerar: ' + err.message);
       }
     }
+    function notificarVencimentos(qtd) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        new Notification('Rei dos Combos • Financeiro', {
+          body: `Você tem ${qtd} cliente(s) com vencimento expirado!`
+        });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(perm => {
+          if (perm === 'granted') {
+            new Notification('Rei dos Combos • Financeiro', {
+              body: `Você tem ${qtd} cliente(s) com vencimento expirado!`
+            });
+          }
+        });
+      }
+    }
+
+    async function renovarCliente(chave, vencAtual) {
+      const base = new Date();
+      base.setHours(12, 0, 0, 0);
+      base.setDate(base.getDate() + 30);
+      const novaData = base.toISOString().split('T')[0];
+
+      try {
+        await fetch(SUPABASE_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave), {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ vencimento: novaData })
+        });
+        await carregarDados();
+      } catch (err) {
+        alert('Erro ao renovar: ' + err.message);
+      }
+    }
+
+    async function bloquearClienteFin(chave) {
+      if (!confirm('Bloquear imediatamente a chave ' + chave + '?')) return;
+      const novaChave = 'BLOQ-' + chave.replace(/^BLOQ-/i, '');
+      try {
+        await fetch(SUPABASE_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave), {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ chave: novaChave })
+        });
+        await carregarDados();
+      } catch (err) {
+        alert('Erro ao bloquear: ' + err.message);
+      }
+    }
 
   </script>
 </body>
