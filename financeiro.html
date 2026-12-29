@@ -158,7 +158,8 @@
     async function carregarDados() {
       try {
         const [resClientes, resCodigos] = await Promise.all([
-          fetch(SUPABASE_URL + '/rest/v1/Clientes?select=chave,email_permitido,telas,valor_pago&order=chave.asc', { headers }),
+          fetch(SUPABASE_URL + '/rest/v1/Clientes?select=chave,email_permitido,telas,valor_pago,vencimento&order=chave.asc', { headers }),
+
           fetch(SUPABASE_URL + '/rest/v1/Códigos?select=chave&limit=1000', { headers })
         ]);
 
