@@ -184,6 +184,7 @@
 
         const ativos = [];
         const pendentes = [];
+        const vencidos = [];
         let somaValor = 0;
         let somaTelas = 0;
 
@@ -199,18 +200,48 @@
               ativos.push(cli);
               somaValor += valor;
               somaTelas += telas;
+              if (isDataVencida(cli.vencimento)) {
+                vencidos.push(cli);
+              }
             } else if (chavesComConsulta.has(chaveStr) && chaveStr !== '17902899') {
               pendentes.push(cli);
             }
           });
         }
 
+        ativos.sort((a, b) => Number(b.valor_pago || 0) - Number(a.valor_pago || 0));
 
         document.getElementById('total-valor').textContent = formatarMoeda(somaValor);
         document.getElementById('total-telas').textContent = somaTelas;
         document.getElementById('qtd-clientes').textContent = ativos.length;
 
+        const vencBox = document.getElementById('alerta-vencidos');
+        const listaVenc = document.getElementById('lista-vencidos');
+        if (vencidos.length > 0) {
+          vencBox.style.display = 'block';
+          listaVenc.innerHTML = vencidos.map(v => {
+            const p = v.vencimento.split('-');
+            const dBR = `${p[2]}/${p[1]}/${p[0]}`;
+            return `
+              <div class="alerta-item" style="flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong>${v.chave}</strong> • ${formatarMoeda(v.valor_pago)}<br/>
+                  <span style="color:#f87171; font-size:0.78rem;">Venceu em ${dBR}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-mini" style="background:#22c55e; color:#052e16;" onclick="renovarCliente('${v.chave}', '${v.vencimento}')">✅ Renovado</button>
+                  <button class="btn-mini" style="background:#ef4444; color:#fff;" onclick="bloquearClienteFin('${v.chave}')">🚫 Bloquear</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          notificarVencimentos(vencidos.length);
+        } else {
+          vencBox.style.display = 'none';
+        }
+
         const alertaBox = document.getElementById('alerta-pendentes');
+
         const listaPend = document.getElementById('lista-pendentes');
          if (pendentes.length > 0) {
           alertaBox.style.display = 'block';
