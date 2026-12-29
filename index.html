@@ -360,6 +360,34 @@
           Abrir Central de Códigos
         </button>
       </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔑 Senha Atualizada Netflix</span>
+          <span class="badge badge-online">Instantâneo</span>
+        </div>
+        <p class="card-desc">
+          Insira o e-mail da sua conta Netflix abaixo para visualizar e copiar a senha atualizada.
+        </p>
+        <input
+          type="email"
+          id="netflixEmailInput"
+          class="input-key"
+          style="font-size:0.95rem; letter-spacing:0; padding:12px; margin-bottom:10px;"
+          placeholder="Digite o e-mail da conta"
+          autocomplete="off"
+        />
+        <button id="btnVerSenha" class="btn-card btn-netflix" onclick="consultarSenhaNetflix()">
+          Ver Senha Atualizada
+        </button>
+        <div id="senhaResultadoBox" style="display:none; margin-top:12px; background:#0f0f15; border:1px solid #272734; border-radius:12px; padding:12px; text-align:center;">
+          <div style="font-size:0.78rem; color:#a1a1aa; margin-bottom:4px;">Senha atual da conta:</div>
+          <div id="senhaTexto" style="font-size:1.15rem; font-weight:800; color:#4ade80; font-family:monospace; letter-spacing:0.5px; word-break:break-all; margin-bottom:10px;"></div>
+          <button id="btnCopiarSenha" class="btn-card btn-pix" style="padding:10px; font-size:0.88rem;" onclick="copiarSenhaNetflix()">
+            📋 Copiar Senha
+          </button>
+        </div>
+        <div id="senhaErroMsg" class="error-msg" style="margin-top:8px; min-height:0;"></div>
+      </div>
 
       <div class="card">
         <div class="card-header">
