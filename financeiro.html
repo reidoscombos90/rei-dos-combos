@@ -204,12 +204,12 @@
 
         const alertaBox = document.getElementById('alerta-pendentes');
         const listaPend = document.getElementById('lista-pendentes');
-        if (pendentes.length > 0) {
+         if (pendentes.length > 0) {
           alertaBox.style.display = 'block';
           listaPend.innerHTML = pendentes.map(p => `
             <div class="alerta-item">
               <span><strong>${p.chave}</strong> (${p.email_permitido || 'Livre'})</span>
-              <button class="btn-mini" onclick="preencherForm('${p.chave}', 1, '')">+ Lançar</button>
+              <button class="btn-mini" onclick="preencherForm('${p.chave}', 1, '', '')">+ Lançar</button>
             </div>
           `).join('');
         } else {
@@ -225,6 +225,7 @@
         listaEl.innerHTML = ativos.map(c => {
           const val = Number(c.valor_pago || 0);
           const telas = Number(c.telas || 0);
+          const venc = c.vencimento || '';
           const textoValor = val === 0
             ? '<span class="falta-editar">R$ 0,00 (Falta editar)</span>'
             : '<span class="valor-ok">' + formatarMoeda(val) + '</span>';
@@ -235,12 +236,16 @@
                 <div class="cliente-chave">Chave: ${c.chave}</div>
                 <div class="cliente-email">${c.email_permitido || 'Sem e-mail travado'}</div>
                 <div class="cliente-detalhes">Telas: <strong>${telas}</strong> | Valor: ${textoValor}</div>
+                <div class="cliente-detalhes">Vencimento: ${formatarVencimento(venc)}</div>
               </div>
               <div class="acoes">
-                <button class="btn-editar" onclick="preencherForm('${c.chave}', ${telas}, ${val})">Editar</button>
+                <button class="btn-editar" onclick="preencherForm('${c.chave}', ${telas}, ${val}, '${venc}')">Editar</button>
                 <button class="btn-zerar" onclick="zerarCliente('${c.chave}')">Zerar</button>
               </div>
             </div>
+          `;
+        }).join('');
+
           `;
         }).join('');
       } catch (err) {
