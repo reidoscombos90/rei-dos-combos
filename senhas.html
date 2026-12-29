@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atualizar Senhas Netflix - Rei dos Combos</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .header h1 { font-size: 1.25rem; margin: 0; color: #38bdf8; }
+    .btn-voltar { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
+    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 14px; outline: none; }
+    input:focus { border-color: #38bdf8; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #22c55e; color: #052e16; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.6; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 0.9rem; text-align: center; display: none; }
+    .msg.ok { display: block; background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid #22c55e; }
+    .msg.err { display: block; background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid #ef4444; }
+    .lista-titulo { font-size: 0.95rem; color: #94a3b8; margin: 0 0 10px 0; }
+    .item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .item-email { font-size: 0.9rem; font-weight: 600; color: #e2e8f0; word-break: break-all; }
+    .item-senha { font-size: 0.85rem; color: #38bdf8; margin-top: 4px; font-family: monospace; }
+    .sem-senha { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="container" id="app" style="display:none;">
+    <div class="header">
+      <h1>🔑 Senhas Netflix</h1>
+      <a href="admin.html" class="btn-voltar">← Voltar</a>
+    </div>
+
+    <div class="card">
+      <label for="emailInput">E-mail da conta Netflix</label>
+      <input type="email" id="emailInput" placeholder="Ex: conta1@gmail.com" autocomplete="off" />
+
+      <label for="senhaInput">Nova senha atual</label>
+      <input type="text" id="senhaInput" placeholder="Digite a nova senha" autocomplete="off" />
+
+      <button id="btnSalvar" onclick="salvarSenha()">Salvar Senha Atualizada</button>
+      <div id="statusMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="lista-titulo">Contas cadastradas (toque para preencher)</h2>
+      <div id="listaContas">Carregando...</div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://' + 'cesjonqvjlfduyxitpxv' + '.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
+    const SENHA_ADM = 'ReiAdmin2026';
+
+    (function verificarAcesso() {
+      const salva = sessionStorage.getItem('rei_adm_auth');
+      if (salva === SENHA_ADM) {
+        document.getElementById('app').style.display = 'block';
+        carregarContas();
+        return;
+      }
+      const digitada = prompt('Digite a senha do Admin:');
+      if (digitada === SENHA_ADM) {
+        sessionStorage.setItem('rei_adm_auth', SENHA_ADM);
+        document.getElementById('app').style.display = 'block';
+        carregarContas();
+      } else {
+        alert('Senha incorreta!');
+        window.location.href = 'admin.html';
+      }
+    })();
+
+    function mostrarMsg(texto, tipo) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = texto;
+      el.className = 'msg ' + tipo;
+    }
+
+    async function carregarContas() {
+      const lista = document.getElementById('listaContas');
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta,senha_netflix&order=email_conta.asc', {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+        const dados = await res.json();
+        if (!Array.isArray(dados) || dados.length === 0) {
+          lista.innerHTML = '<div style="color:#94a3b8;font-size:0.9rem;">Nenhum e-mail encontrado.</div>';
+          return;
+        }
+        lista.innerHTML = dados.map(c => {
+          const senhaTxt = c.senha_netflix ? c.senha_netflix : '<span class="sem-senha">Sem senha definida</span>';
+          return `
+            <div class="item" onclick="preencher('${c.email_conta}', '${(c.senha_netflix || '').replace(/'/g, "\\'")}')">
+              <div>
+                <div class="item-email">${c.email_conta}</div>
+                <div class="item-senha">Senha: ${senhaTxt}</div>
+              </div>
+              <span style="color:#64748b;font-size:0.8rem;">Editar</span>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        lista.innerHTML = '<div style="color:#f87171;font-size:0.9rem;">Erro ao carregar contas.</div>';
+      }
+    }
+
+    function preencher(email, senha) {
+      document.getElementById('emailInput').value = email;
+      document.getElementById('senhaInput').value = senha;
+      document.getElementById('senhaInput').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function salvarSenha() {
+      const email = document.getElementById('emailInput').value.trim().toLowerCase();
+      const senha = document.getElementById('senhaInput').value.trim();
+      const btn = document.getElementById('btnSalvar');
+
+      if (!email || !senha) {
+        mostrarMsg('Preencha o e-mail e a nova senha.', 'err');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email), {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({ senha_netflix: senha })
+        });
+        const atualizado = await res.json();
+
+        if (Array.isArray(atualizado) && atualizado.length > 0) {
+          mostrarMsg('✅ Senha atualizada com sucesso!', 'ok');
+          document.getElementById('emailInput').value = '';
+          document.getElementById('senhaInput').value = '';
+          carregarContas();
+        } else {
+          mostrarMsg('❌ E-mail não encontrado na tabela emails_permitidos.', 'err');
+        }
+      } catch (e) {
+        mostrarMsg('❌ Erro de conexão ao salvar.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Senha Atualizada';
+      }
+    }
+  </script>
+</body>
+</html>
