@@ -245,18 +245,16 @@
             </div>
           `;
         }).join('');
-
-          `;
-        }).join('');
       } catch (err) {
         alert('Erro ao carregar dados: ' + err.message);
       }
     }
 
-    async function salvarFinanceiro() {
+      async function salvarFinanceiro() {
       const chave = document.getElementById('input-chave').value.trim();
       const telas = parseInt(document.getElementById('input-telas').value, 10) || 0;
       const valor = parseFloat(document.getElementById('input-valor').value) || 0;
+      const vencimento = document.getElementById('input-vencimento').value || null;
 
       if (!chave) {
         alert('Informe a chave do cliente!');
@@ -271,7 +269,7 @@
         const res = await fetch(SUPABASE_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave), {
           method: 'PATCH',
           headers,
-          body: JSON.stringify({ telas: telas, valor_pago: valor })
+          body: JSON.stringify({ telas: telas, valor_pago: valor, vencimento: vencimento })
         });
         const data = await res.json();
 
@@ -281,6 +279,7 @@
           document.getElementById('input-chave').value = '';
           document.getElementById('input-telas').value = '1';
           document.getElementById('input-valor').value = '';
+          document.getElementById('input-vencimento').value = '';
           await carregarDados();
         }
       } catch (err) {
@@ -292,19 +291,20 @@
     }
 
     async function zerarCliente(chave) {
-      if (!confirm('Deseja zerar telas e valor da chave ' + chave + '? Ela sairá desta lista mas continuará ativa no sistema.')) return;
+      if (!confirm('Deseja zerar telas, valor e vencimento da chave ' + chave + '? Ela sairá desta lista mas continuará ativa no sistema.')) return;
 
       try {
         await fetch(SUPABASE_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chave), {
           method: 'PATCH',
           headers,
-          body: JSON.stringify({ telas: 0, valor_pago: 0 })
+          body: JSON.stringify({ telas: 0, valor_pago: 0, vencimento: null })
         });
         await carregarDados();
       } catch (err) {
         alert('Erro ao zerar: ' + err.message);
       }
     }
+
   </script>
 </body>
 </html>
