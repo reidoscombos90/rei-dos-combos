@@ -106,7 +106,7 @@
         if (Array.isArray(codigos)) {
           codigos.forEach(reg => {
             const chave = String(reg.chave || '').trim();
-            if (chave === '17902899') return;
+            if (!chave || chave === '17902899' || chave === 'NAO_CADASTRADO' || reg.Codigo === 'NAO_CADASTRADO') return;
 
             const em = String(reg.email_consultado || '').trim().toLowerCase();
             if (!em) return;
@@ -115,18 +115,24 @@
               mapa[em] = [];
             }
             mapa[em].push(reg);
-            totalGeral++;
           });
         }
 
+        dadosAgrupados = Object.keys(mapa).map(email => {
+          const consultas = mapa[email];
+          const chavesUnicas = new Set(consultas.map(c => String(c.chave || '').trim()));
+          const qtdUnica = chavesUnicas.size;
+          totalGeral += qtdUnica;
+          return {
+            email,
+            consultas,
+            qtdUnica
+          };
+        });
+
         document.getElementById('total-consultas').textContent = totalGeral;
 
-        dadosAgrupados = Object.keys(mapa).map(email => ({
-          email,
-          consultas: mapa[email]
-        }));
-
-        dadosAgrupados.sort((a, b) => b.consultas.length - a.consultas.length);
+        dadosAgrupados.sort((a, b) => b.qtdUnica - a.qtdUnica);
 
         renderizarLista(dadosAgrupados);
       } catch (err) {
@@ -152,11 +158,12 @@
       }
 
       container.innerHTML = lista.map((item, idx) => {
-        const qtd = item.consultas.length;
+        const qtd = item.qtdUnica;
         const badgeClass = qtd === 0 ? 'badge-qtd badge-zero' : 'badge-qtd';
-        const labelQtd = qtd === 1 ? '1 consulta' : qtd + ' consultas';
+        const labelQtd = qtd === 1 ? '1 chave única' : qtd + ' chaves únicas';
 
         let historicoHtml = '';
+
         if (qtd === 0) {
           historicoHtml = '<div style="color:#94a3b8; font-size:0.8rem;">Nenhuma consulta nos últimos 30 dias.</div>';
         } else {
