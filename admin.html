@@ -67,9 +67,10 @@
     </div>
 
     <div id="painelBox" class="hidden">
-        <div class="top-actions" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <a href="financeiro.html" class="btn-fin" style="text-align:center;">💰 Financeiro</a>
-        <a href="emails.html" class="btn-fin" style="background:#0f766e; text-align:center;">📊 E-mails (30d)</a>
+       <div class="top-actions" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <a href="financeiro.html" id="btnFinTop" class="btn-fin" style="text-align:center; padding:12px 6px; font-size:0.84rem;">💰 Financeiro</a>
+        <a href="emails.html" class="btn-fin" style="background:#0f766e; text-align:center; padding:12px 6px; font-size:0.84rem;">📊 E-mails</a>
+        <a href="senhas.html" class="btn-fin" style="background:#2563eb; text-align:center; padding:12px 6px; font-size:0.84rem;">🔑 Senhas</a>
       </div>
 
 
@@ -192,10 +193,32 @@
       el.classList.remove('hidden');
     }
 
-    async function carregarTudo() {
+      async function carregarTudo() {
       await limparTravasExpiradas();
-      await Promise.all([carregarHistoricoERadar(), carregarBloqueados()]);
+      await Promise.all([carregarHistoricoERadar(), carregarBloqueados(), verificarVencidosAdmin()]);
     }
+
+    async function verificarVencidosAdmin() {
+      try {
+        const hoje = new Date().toLocaleDateString('en-CA');
+        const res = await fetch(
+          SUPA_URL + '/rest/v1/Clientes?vencimento=lte.' + hoje + '&select=chave,telas,valor_pago',
+          { headers: headersSupa }
+        );
+        const dados = await res.json();
+        if (!Array.isArray(dados)) return;
+        const vencidosAtivos = dados.filter(c => {
+          const ch = String(c.chave || '').trim();
+          const ativo = (Number(c.telas) > 0 || Number(c.valor_pago) > 0);
+          return ch && !/^BLOQ-/i.test(ch) && ativo;
+        });
+        const btn = document.getElementById('btnFinTop');
+        if (vencidosAtivos.length > 0 && btn) {
+          btn.innerHTML = '💰 Financeiro <span style="background:#dc2626;color:#fff;padding:2px 6px;border-radius:999px;font-size:0.75rem;margin-left:3px;">' + vencidosAtivos.length + '</span>';
+        }
+      } catch (e) {}
+    }
+
 
     async function limparTravasExpiradas() {
       try {
