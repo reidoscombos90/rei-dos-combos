@@ -452,6 +452,9 @@
 
     </section>
   </main>
+  <div id="msgFestasBase" style="display:none; text-align:center; margin-top:34px; padding:0 12px; font-family:'Great Vibes', cursive; font-size:2.4rem; line-height:1.15; color:#fbbf24; text-shadow:0 0 18px rgba(251,191,36,0.45); transform:rotate(-3deg); user-select:none;">
+    Feliz 2027!!!<br/>Boas Festas ✨
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://' + 'cesjonqvjlfduyxitpxv' + '.supabase.co';
@@ -466,12 +469,18 @@
     scriptSupa.src = 'https://' + 'cdn.jsdelivr.net/npm/' + '@supabase/supabase-js@2';
     document.head.appendChild(scriptSupa);
 
-    window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('DOMContentLoaded', () => {
+      const msgFestas = document.getElementById('msgFestasBase');
+      if (msgFestas && new Date() <= new Date('2027-01-04T23:59:59')) {
+        msgFestas.style.display = 'block';
+      }
+
       const chaveSalva = sessionStorage.getItem('rc_chave_ativa');
       if (chaveSalva) {
         liberarPainel(chaveSalva);
       }
     });
+
 
     document.getElementById('accessKeyInput').addEventListener('keypress', function (e) {
       if (e.key === 'Enter') {
