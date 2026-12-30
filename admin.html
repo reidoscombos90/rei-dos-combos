@@ -72,11 +72,10 @@
         <a href="emails.html" class="btn-fin" style="background:#0f766e; text-align:center; padding:12px 6px; font-size:0.84rem;">📊 E-mails</a>
         <a href="senhas.html" class="btn-fin" style="background:#2563eb; text-align:center; padding:12px 6px; font-size:0.84rem;">🔑 Senhas</a>
       </div>
-
-
-      <div id="radarBox" class="radar-card hidden">
-        <h2>🚨 Radar (15 dias): Chaves com 3+ E-mails Cadastrados</h2>
-        <p class="hint" style="color:#fdba74; margin-top:0;">Ignora chave 17902899, chaves BLOQ- e tentativas não cadastradas.</p>
+      
+        <div id="radarBox" class="radar-card hidden">
+        <h2>🚨 Radar &amp; Alertas (15 dias)</h2>
+        <p class="hint" style="color:#fdba74; margin-top:0;">Monitora Acesso Único, limite de 5 vagas por e-mail e chaves em 3+ e-mails.</p>
         <div id="listaRadar"></div>
       </div>
 
@@ -88,7 +87,7 @@
 
       <div id="aba1" class="card">
         <h2>🔑 Travar / Atualizar E-mail do Cliente</h2>
-        <p class="hint">Vincule uma chave a um único e-mail. Para liberar a chave para qualquer e-mail novamente, deixe o campo de e-mail vazio e salve.</p>
+        <p class="hint">Vincule uma chave a um único e-mail (permanente até você remover). Se o cliente tentar acessar outro e-mail, aparecerá um alerta no topo.</p>
         <label for="cliChave">Chave do Cliente</label>
         <div class="row-flex">
           <input type="text" id="cliChave" placeholder="Ex: RC-102 ou TESTE123" style="margin:0;" />
@@ -101,22 +100,18 @@
       </div>
 
       <div id="aba2" class="card hidden">
-        <h2>📧 Limitar E-mail a até 5 Chaves (Expira em 15 dias)</h2>
-        <p class="hint">Restringe um e-mail a até 5 chaves específicas por 15 dias. Após 15 dias, o painel limpa a trava automaticamente. Deixe vazio para liberar agora.</p>
+        <h2>📧 Vagas do E-mail (1 Residência + 4 Automáticas)</h2>
+        <p class="hint">As vagas rotativas são preenchidas sozinhas nos últimos 15 dias. Defina abaixo a <strong>Chave Residência</strong> fixa (garantida sempre) e veja quem está ocupando as vagas atuais.</p>
         <label for="mailConta">E-mail Cadastrado</label>
         <div class="row-flex">
           <input type="email" id="mailConta" placeholder="conta@gmail.com" style="margin:0;" />
           <button class="btn btn-dark btn-small" onclick="buscarEmail()">Buscar</button>
         </div>
-        <div id="expiraInfo" class="hint" style="color:#38bdf8; margin-top:6px;"></div>
-        <label>Chaves Autorizadas (máx. 5)</label>
-        <input type="text" class="ch-input" id="ch1" placeholder="Chave 1 (ex: RC-01)" style="margin-bottom:6px;" />
-        <input type="text" class="ch-input" id="ch2" placeholder="Chave 2 (opcional)" style="margin-bottom:6px;" />
-        <input type="text" class="ch-input" id="ch3" placeholder="Chave 3 (opcional)" style="margin-bottom:6px;" />
-        <input type="text" class="ch-input" id="ch4" placeholder="Chave 4 (opcional)" style="margin-bottom:6px;" />
-        <input type="text" class="ch-input" id="ch5" placeholder="Chave 5 (opcional)" />
-        <button class="btn btn-red" onclick="salvarEmail()">Salvar Trava por 15 Dias</button>
+        <label for="mailResidencia">🏠 Chave Residência Fixa (opcional)</label>
+        <input type="text" id="mailResidencia" placeholder="Ex: RC-102 (vazio = 5 vagas automáticas)" />
+        <button class="btn btn-red" onclick="salvarEmail()">Salvar Chave Residência</button>
         <div id="mailMsg" class="msg hidden"></div>
+        <div id="vagasOcupadasBox" style="margin-top:14px;"></div>
       </div>
 
       <div id="aba3" class="card hidden">
