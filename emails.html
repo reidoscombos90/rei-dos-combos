@@ -85,26 +85,31 @@
       el.style.display = el.style.display === 'block' ? 'none' : 'block';
     }
 
-    async function carregarEstatisticas() {
+        async function carregarEstatisticas() {
       try {
         const dataLimite = new Date();
         dataLimite.setDate(dataLimite.getDate() - 30);
-        const isoLimite = dataLimite.toISOString();
+        const tsLimite = dataLimite.getTime();
 
         const [resEmails, resCodigos] = await Promise.all([
-          fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta&order=email_conta.asc', { headers }),
-          fetch(SUPABASE_URL + '/rest/v1/Códigos?select=Servico,Codigo,chave,email_consultado,created_at&created_at=gte.' + encodeURIComponent(isoLimite) + '&order=created_at.desc&limit=2000', { headers })
+          fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta,chave_residencia&order=email_conta.asc', { headers }),
+          fetch(SUPABASE_URL + '/rest/v1/Códigos?select=Servico,Codigo,chave,email_consultado,created_at&order=created_at.desc&limit=3000', { headers })
         ]);
 
         const emailsCadastrados = await resEmails.json();
         const codigos = await resCodigos.json();
 
         const mapa = {};
+        const infoCadastro = {};
         if (Array.isArray(emailsCadastrados)) {
           emailsCadastrados.forEach(item => {
             if (item.email_conta) {
               const em = item.email_conta.trim().toLowerCase();
               mapa[em] = [];
+              infoCadastro[em] = {
+                residencia: item.chave_residencia || '',
+                ultimoUso: null
+              };
             }
           });
         }
@@ -119,11 +124,54 @@
             const em = String(reg.email_consultado || '').trim().toLowerCase();
             if (!em) return;
 
-            if (!mapa[em]) {
-              mapa[em] = [];
+            const tsReg = reg.created_at ? new Date(reg.created_at).getTime() : 0;
+            if (infoCadastro[em] && tsReg > 0) {
+              if (!infoCadastro[em].ultimoUso || tsReg > infoCadastro[em].ultimoUso) {
+                infoCadastro[em].ultimoUso = tsReg;
+              }
             }
-            mapa[em].push(reg);
+
+            if (tsReg >= tsLimite) {
+              if (!mapa[em]) {
+                mapa[em] = [];
+              }
+              mapa[em].push(reg);
+            }
           });
+        }
+
+        const inativos = [];
+        const agora = Date.now();
+        Object.keys(infoCadastro).forEach(em => {
+          const info = infoCadastro[em];
+          if (!info.ultimoUso || info.ultimoUso < tsLimite) {
+            const dias = info.ultimoUso ? Math.floor((agora - info.ultimoUso) / (1000 * 60 * 60 * 24)) : null;
+            inativos.push({
+              email: em,
+              residencia: info.residencia,
+              dias
+            });
+          }
+        });
+
+        inativos.sort((a, b) => (b.dias === null ? 99999 : b.dias) - (a.dias === null ? 99999 : a.dias));
+
+        const boxInativos = document.getElementById('box-inativos');
+        if (inativos.length > 0) {
+          boxInativos.style.display = 'block';
+          document.getElementById('qtd-inativos').textContent = inativos.length;
+          document.getElementById('lista-inativos').innerHTML = inativos.map(i => {
+            const tempoTxt = i.dias === null ? 'Nunca consultado' : `Parado há ${i.dias} dias`;
+            const resTag = i.residencia ? `<span style="color:#4ade80; font-size:0.75rem;"> • 🏠 Res: ${i.residencia}</span>` : '';
+            return `
+              <div style="background:#0f172a; border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:0.82rem;">
+                <div style="color:#f8fafc; font-weight:600; word-break:break-all;">${i.email}</div>
+                <div style="color:#fbbf24; font-size:0.75rem; margin-top:2px;">⏳ ${tempoTxt}${resTag}</div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          boxInativos.style.display = 'none';
         }
 
         dadosAgrupados = Object.keys(mapa).map(email => {
@@ -147,6 +195,7 @@
         document.getElementById('lista-emails').innerHTML = '<p style="color:#ef4444;">Erro ao carregar dados: ' + err.message + '</p>';
       }
     }
+
 
     function filtrarLista() {
       const termo = document.getElementById('filtro-email').value.trim().toLowerCase();
