@@ -491,27 +491,56 @@
       }
     }
 
-    async function buscarEmail() {
+      async function buscarEmail() {
       const email = document.getElementById('mailConta').value.trim().toLowerCase();
-      const infoEl = document.getElementById('expiraInfo');
-      infoEl.textContent = '';
+      const vagasBox = document.getElementById('vagasOcupadasBox');
+      vagasBox.innerHTML = '';
       if (!email) return mostrarMsg('mailMsg', 'Digite o e-mail.', false);
       try {
-        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email) + '&select=email_conta,chaves_autorizadas,chaves_expira_em', {
-          headers: headersSupa
-        });
-        const dados = await res.json();
-        if (!dados.length) {
+        const iso15d = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString();
+        const [resMail, resUso] = await Promise.all([
+          fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=ilike.' + encodeURIComponent(email) + '&select=email_conta,chave_residencia', { headers: headersSupa }),
+          fetch(SUPA_URL + '/rest/v1/C%C3%B3digos?email_consultado=ilike.' + encodeURIComponent(email) + '&created_at=gte.' + encodeURIComponent(iso15d) + '&select=chave,Codigo,created_at&order=created_at.desc', { headers: headersSupa })
+        ]);
+        const dados = await resMail.json();
+        const usos = await resUso.json();
+        if (!Array.isArray(dados) || !dados.length) {
           return mostrarMsg('mailMsg', 'E-mail não encontrado em emails_permitidos.', false);
         }
-        const lista = (dados[0].chaves_autorizadas || '').split(',').map(s => s.trim()).filter(Boolean);
-        [1, 2, 3, 4, 5].forEach((n, idx) => {
-          document.getElementById('ch' + n).value = lista[idx] || '';
-        });
-        if (dados[0].chaves_expira_em && lista.length) {
-          infoEl.textContent = '⏳ Trava válida até: ' + new Date(dados[0].chaves_expira_em).toLocaleString('pt-BR');
+        const chaveRes = (dados[0].chave_residencia || '').trim();
+        document.getElementById('mailResidencia').value = chaveRes;
+
+        const mapaVagas = new Map();
+        if (Array.isArray(usos)) {
+          usos.forEach(u => {
+            const c = (u.chave || '').trim();
+            const cod = (u.Codigo || '').trim().toUpperCase();
+            if (!c || c === '17902899' || /^BLOQ-/i.test(c) || c.toLowerCase() === chaveRes.toLowerCase()) return;
+            if (cod === 'NAO_CADASTRADO' || cod === 'BLOQUEIO_6_CHAVES' || cod === 'BLOQUEIO_ACESSO_UNICO') return;
+            if (!mapaVagas.has(c.toLowerCase())) {
+              mapaVagas.set(c.toLowerCase(), { chave: c, data: u.created_at });
+            }
+          });
         }
-        mostrarMsg('mailMsg', 'E-mail carregado! Edite as chaves e clique em Salvar.', true);
+
+        const maxAuto = chaveRes ? 4 : 5;
+        const listaAuto = [...mapaVagas.values()];
+        let htmlVagas = `<div style="font-size:0.82rem; color:#94a3b8; margin-bottom:6px;">Vagas automáticas ocupadas (15d): <strong style="color:#38bdf8;">${listaAuto.length}/${maxAuto}</strong></div>`;
+        if (listaAuto.length) {
+          htmlVagas += listaAuto.map(v => `
+            <div class="bloq-box">
+              <div>
+                <span class="badge-key">🔑 ${v.chave}</span>
+                <div style="font-size:0.72rem; color:#71717a; margin-top:3px;">Último uso: ${new Date(v.data).toLocaleString('pt-BR')}</div>
+              </div>
+              <button class="btn btn-dark btn-xs" onclick="liberarVagaChave('${email}', '${v.chave}')">Liberar Vaga</button>
+            </div>
+          `).join('');
+        } else {
+          htmlVagas += '<p class="hint">Nenhuma vaga automática ocupada nos últimos 15 dias.</p>';
+        }
+        vagasBox.innerHTML = htmlVagas;
+        mostrarMsg('mailMsg', 'E-mail carregado!', true);
       } catch (e) {
         mostrarMsg('mailMsg', 'Erro ao buscar: ' + e.message, false);
       }
@@ -519,30 +548,38 @@
 
     async function salvarEmail() {
       const email = document.getElementById('mailConta').value.trim().toLowerCase();
+      const chaveRes = document.getElementById('mailResidencia').value.trim();
       if (!email) return mostrarMsg('mailMsg', 'Informe o e-mail.', false);
-      const chaves = [1, 2, 3, 4, 5]
-        .map(n => document.getElementById('ch' + n).value.trim())
-        .filter(Boolean);
-      const valorFinal = chaves.length ? chaves.join(', ') : null;
-      const expiraIso = valorFinal ? new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString() : null;
       try {
-        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=eq.' + encodeURIComponent(email), {
+        const res = await fetch(SUPA_URL + '/rest/v1/emails_permitidos?email_conta=ilike.' + encodeURIComponent(email), {
           method: 'PATCH',
           headers: headersSupa,
-          body: JSON.stringify({ chaves_autorizadas: valorFinal, chaves_expira_em: expiraIso })
+          body: JSON.stringify({ chave_residencia: chaveRes || null })
         });
         const dados = await res.json();
-        if (!dados.length) {
-          return mostrarMsg('mailMsg', 'E-mail não encontrado ou bloqueado por política RLS.', false);
+        if (!Array.isArray(dados) || !dados.length) {
+          return mostrarMsg('mailMsg', 'E-mail não encontrado em emails_permitidos.', false);
         }
-        document.getElementById('expiraInfo').textContent = expiraIso
-          ? '⏳ Trava válida até: ' + new Date(expiraIso).toLocaleString('pt-BR')
-          : '';
-        mostrarMsg('mailMsg', valorFinal ? 'E-mail restrito por 15 dias às chaves: ' + valorFinal : 'E-mail liberado para todas as chaves!', true);
+        mostrarMsg('mailMsg', chaveRes ? '🏠 Chave Residência salva: ' + chaveRes + ' (+4 vagas automáticas)' : 'Chave Residência removida (5 vagas automáticas livres).', true);
+        buscarEmail();
       } catch (e) {
         mostrarMsg('mailMsg', 'Erro ao salvar: ' + e.message, false);
       }
     }
+
+    async function liberarVagaChave(email, chave) {
+      if (!confirm('Liberar a vaga ocupada pela chave ' + chave + ' neste e-mail?')) return;
+      try {
+        await fetch(SUPA_URL + '/rest/v1/C%C3%B3digos?email_consultado=ilike.' + encodeURIComponent(email) + '&chave=ilike.' + encodeURIComponent(chave), {
+          method: 'DELETE',
+          headers: headersSupa
+        });
+        buscarEmail();
+      } catch (e) {
+        alert('Erro ao liberar vaga: ' + e.message);
+      }
+    }
+
 
     async function carregarBloqueados() {
       const box = document.getElementById('listaBloqueados');
