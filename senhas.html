@@ -174,11 +174,15 @@
           const resPost = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos', {
             method: 'POST',
             headers: reqHeaders,
-            body: JSON.stringify({
-              email_conta: email,
-              senha_netflix: senha || null,
-              chave_residencia: residencia || null
-            })
+          body: JSON.stringify({
+          email_conta: email,
+          senha_app: '',
+          servidor_imap: 'https://gmail.com',
+          porta_imap: 993,
+          senha_netflix: senha || null,
+          chave_residencia: residencia || null
+        })
+
           });
           const criado = await resPost.json();
           if (Array.isArray(criado) && criado.length > 0) {
