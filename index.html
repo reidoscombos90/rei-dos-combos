@@ -63,15 +63,18 @@
       display: inline-block;
     }
 
-    .crown-svg {
+      .crown-svg {
       position: absolute;
-      top: -22px;
-      left: -3px;
-      width: 28px;
-      height: 28px;
+      top: -15px;
+      left: -6px;
+      width: 30px;
+      height: 24px;
       transform: rotate(-14deg);
-      filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.5));
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+      pointer-events: none;
+      z-index: 2;
     }
+
 
     .brand-subtitle {
       color: var(--text-muted);
@@ -334,9 +337,28 @@
   <header class="header">
     <div class="brand-title">
       <span class="letter-r-wrapper">
-        <svg class="crown-svg" viewBox="0 0 24 24" fill="#fbbf24">
-          <path d="M2 19H22V21H2V19ZM2 5L7 10L12 4L17 10L22 5V17H2V5Z"/>
+         <svg class="crown-svg" viewBox="0 0 64 52" xmlns="http://w3.org">
+          <defs>
+            <linearGradient id="gold3dBody" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0A6"/>
+              <stop offset="28%" stop-color="#F5C431"/>
+              <stop offset="68%" stop-color="#C98A08"/>
+              <stop offset="100%" stop-color="#7D5100"/>
+            </linearGradient>
+            <linearGradient id="gold3dRim" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFE680"/>
+              <stop offset="45%" stop-color="#D49B00"/>
+              <stop offset="100%" stop-color="#6E4700"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 36 L10 18 L23 27 L32 10 L41 27 L54 18 L52 36 Z" fill="url(#gold3dBody)" stroke="#5E3B00" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M10 36 C10 34 54 34 54 36 L52 43 C52 45 12 45 12 43 Z" fill="url(#gold3dRim)" stroke="#5E3B00" stroke-width="1.5"/>
+          <path d="M13 38.5 Q32 40.5 51 38.5" fill="none" stroke="#FFF4B8" stroke-width="1.2" opacity="0.85"/>
+          <circle cx="10" cy="15.5" r="3" fill="url(#gold3dBody)" stroke="#5E3B00" stroke-width="1.2"/>
+          <circle cx="32" cy="7.5" r="3.6" fill="url(#gold3dBody)" stroke="#5E3B00" stroke-width="1.2"/>
+          <circle cx="54" cy="15.5" r="3" fill="url(#gold3dBody)" stroke="#5E3B00" stroke-width="1.2"/>
         </svg>
+
         R
       </span>ei dos Combos
     </div>
