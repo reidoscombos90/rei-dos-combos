@@ -84,10 +84,10 @@
       el.className = 'msg ' + tipo;
     }
 
-    async function carregarContas() {
+        async function carregarContas() {
       const lista = document.getElementById('listaContas');
       try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta,senha_netflix&order=email_conta.asc', {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta,senha_netflix,chave_residencia&order=email_conta.asc', {
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         });
         const dados = await res.json();
@@ -101,11 +101,15 @@
         }
         lista.innerHTML = dados.map(c => {
           const senhaTxt = c.senha_netflix ? c.senha_netflix : '<span class="sem-senha">Sem senha definida</span>';
+          const resTxt = c.chave_residencia ? `<div style="font-size:0.8rem; color:#4ade80; margin-top:2px;">🏠 Residência: <strong>${c.chave_residencia}</strong></div>` : '';
+          const escSenha = (c.senha_netflix || '').replace(/'/g, "\\'");
+          const escRes = (c.chave_residencia || '').replace(/'/g, "\\'");
           return `
-            <div class="item" onclick="preencher('${c.email_conta}', '${(c.senha_netflix || '').replace(/'/g, "\\'")}')">
+            <div class="item" onclick="preencher('${c.email_conta}', '${escSenha}', '${escRes}')">
               <div>
                 <div class="item-email">${c.email_conta}</div>
                 <div class="item-senha">Senha: ${senhaTxt}</div>
+                ${resTxt}
               </div>
               <span style="color:#64748b;font-size:0.8rem;">Editar</span>
             </div>
@@ -116,9 +120,10 @@
       }
     }
 
-    function preencher(email, senha) {
+    function preencher(email, senha, residencia) {
       document.getElementById('emailInput').value = email;
       document.getElementById('senhaInput').value = senha;
+      document.getElementById('residenciaInput').value = residencia || '';
       document.getElementById('senhaInput').focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -126,46 +131,74 @@
     async function salvarSenha() {
       const email = document.getElementById('emailInput').value.trim().toLowerCase();
       const senha = document.getElementById('senhaInput').value.trim();
+      const residencia = document.getElementById('residenciaInput').value.trim();
       const btn = document.getElementById('btnSalvar');
 
-      if (!email || !senha) {
-        mostrarMsg('Preencha o e-mail e a nova senha.', 'err');
+      if (!email) {
+        mostrarMsg('Preencha o e-mail da conta.', 'err');
         return;
       }
 
       btn.disabled = true;
       btn.textContent = 'Salvando...';
 
+      const reqHeaders = {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      };
+
       try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?email_conta=ilike.' + encodeURIComponent(email), {
+        const payloadUpdate = {
+          senha_netflix: senha || null,
+          chave_residencia: residencia || null
+        };
+
+        const resPatch = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?email_conta=ilike.' + encodeURIComponent(email), {
           method: 'PATCH',
-          headers: {
-            'apikey': SUPABASE_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_KEY,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
-          },
-          body: JSON.stringify({ senha_netflix: senha })
+          headers: reqHeaders,
+          body: JSON.stringify(payloadUpdate)
         });
-        const atualizado = await res.json();
+        const atualizado = await resPatch.json();
 
         if (!Array.isArray(atualizado)) {
           mostrarMsg('❌ Erro API: ' + (atualizado.message || JSON.stringify(atualizado)), 'err');
         } else if (atualizado.length > 0) {
-          mostrarMsg('✅ Senha atualizada com sucesso!', 'ok');
+          mostrarMsg('✅ Conta atualizada com sucesso!', 'ok');
           document.getElementById('emailInput').value = '';
           document.getElementById('senhaInput').value = '';
+          document.getElementById('residenciaInput').value = '';
           carregarContas();
         } else {
-          mostrarMsg('❌ E-mail não encontrado na tabela emails_permitidos.', 'err');
+          const resPost = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos', {
+            method: 'POST',
+            headers: reqHeaders,
+            body: JSON.stringify({
+              email_conta: email,
+              senha_netflix: senha || null,
+              chave_residencia: residencia || null
+            })
+          });
+          const criado = await resPost.json();
+          if (Array.isArray(criado) && criado.length > 0) {
+            mostrarMsg('✅ Novo e-mail cadastrado e salvo com sucesso!', 'ok');
+            document.getElementById('emailInput').value = '';
+            document.getElementById('senhaInput').value = '';
+            document.getElementById('residenciaInput').value = '';
+            carregarContas();
+          } else {
+            mostrarMsg('❌ Erro ao cadastrar novo e-mail: ' + (criado.message || JSON.stringify(criado)), 'err');
+          }
         }
       } catch (e) {
         mostrarMsg('❌ Erro de conexão ao salvar: ' + e.message, 'err');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Salvar Senha Atualizada';
+        btn.textContent = 'Salvar / Cadastrar Conta';
       }
     }
+
   </script>
 </body>
 </html>
