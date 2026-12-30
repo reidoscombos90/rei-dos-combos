@@ -302,10 +302,14 @@
             ? '<span class="falta-editar">R$ 0,00 (Falta editar)</span>'
             : '<span class="valor-ok">' + formatarMoeda(val) + '</span>';
 
+          const isResidencia = chavesResidencia.has(String(c.chave || '').trim().toUpperCase());
+          const iconeCasa = isResidencia ? ' 🏠' : '';
+
           return `
             <div class="cliente-item">
               <div class="cliente-info">
-                <div class="cliente-chave">Chave: ${c.chave}</div>
+                <div class="cliente-chave">Chave: ${c.chave}${iconeCasa}</div>
+
                 <div class="cliente-email">${c.email_permitido || 'Sem e-mail travado'}</div>
                 <div class="cliente-detalhes">Telas: <strong>${telas}</strong> | Valor: ${textoValor}</div>
                 <div class="cliente-detalhes">Vencimento: ${formatarVencimento(venc)}</div>
