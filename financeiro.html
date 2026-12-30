@@ -51,7 +51,7 @@
       <a href="admin.html" class="btn-voltar">← Voltar ao Admin</a>
     </div>
 
-    <div class="resumo-grid">
+     <div class="resumo-grid" style="margin-bottom: 8px;">
       <div class="resumo-box">
         <div class="resumo-label">Faturamento Ativo</div>
         <div class="resumo-valor" id="total-valor">R$ 0,00</div>
@@ -61,6 +61,14 @@
         <div class="resumo-telas" id="total-telas">0</div>
       </div>
     </div>
+    <div style="display:flex; justify-content:center; gap:14px; font-size:0.75rem; color:#94a3b8; margin-bottom:16px;">
+      <span>《◇》 <strong id="qtd-tier1" style="color:#e2e8f0;">0</strong></span>
+      <span>•</span>
+      <span>{♤} <strong id="qtd-tier2" style="color:#e2e8f0;">0</strong></span>
+      <span>•</span>
+      <span>♧♧ <strong id="qtd-tier3" style="color:#e2e8f0;">0</strong></span>
+    </div>
+
     <div id="alerta-vencidos" class="alerta-box" style="background: rgba(239, 68, 68, 0.15); border-color: #ef4444;">
       <div class="alerta-titulo" style="color: #f87171;">🔔 Clientes com Vencimento Expirado:</div>
       <div id="lista-vencidos"></div>
