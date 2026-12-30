@@ -195,6 +195,9 @@
         const vencidos = [];
         let somaValor = 0;
         let somaTelas = 0;
+        let qtdTier1 = 0;
+        let qtdTier2 = 0;
+        let qtdTier3 = 0;
 
         if (Array.isArray(clientes)) {
           clientes.forEach(cli => {
@@ -208,6 +211,13 @@
               ativos.push(cli);
               somaValor += valor;
               somaTelas += telas;
+              if (valor >= 47) {
+                qtdTier1++;
+              } else if (valor >= 38) {
+                qtdTier2++;
+              } else {
+                qtdTier3++;
+              }
               if (isDataVencida(cli.vencimento)) {
                 vencidos.push(cli);
               }
@@ -222,6 +232,10 @@
         document.getElementById('total-valor').textContent = formatarMoeda(somaValor);
         document.getElementById('total-telas').textContent = somaTelas;
         document.getElementById('qtd-clientes').textContent = ativos.length;
+        document.getElementById('qtd-tier1').textContent = qtdTier1;
+        document.getElementById('qtd-tier2').textContent = qtdTier2;
+        document.getElementById('qtd-tier3').textContent = qtdTier3;
+
 
         const vencBox = document.getElementById('alerta-vencidos');
         const listaVenc = document.getElementById('lista-vencidos');
