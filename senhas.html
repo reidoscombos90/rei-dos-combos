@@ -38,11 +38,15 @@
       <label for="emailInput">E-mail da conta Netflix</label>
       <input type="email" id="emailInput" placeholder="Ex: conta1@gmail.com" autocomplete="off" />
 
-      <label for="senhaInput">Nova senha atual</label>
-      <input type="text" id="senhaInput" placeholder="Digite a nova senha" autocomplete="off" />
+        <label for="senhaInput">Senha atual Netflix (opcional se for só residência)</label>
+      <input type="text" id="senhaInput" placeholder="Digite a senha da conta" autocomplete="off" />
 
-      <button id="btnSalvar" onclick="salvarSenha()">Salvar Senha Atualizada</button>
+      <label for="residenciaInput">🏠 Chave Residência fixa (opcional)</label>
+      <input type="text" id="residenciaInput" placeholder="Ex: 849201 (deixe vazio se não tiver)" autocomplete="off" />
+
+      <button id="btnSalvar" onclick="salvarSenha()">Salvar / Cadastrar Conta</button>
       <div id="statusMsg" class="msg"></div>
+
     </div>
 
     <div class="card">
