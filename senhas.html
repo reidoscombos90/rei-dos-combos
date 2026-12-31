@@ -154,6 +154,8 @@
       try {
         const payloadUpdate = {
           senha_netflix: senha || null,
+          senha_disney: senhaDisney || null,
+
           chave_residencia: residencia || null
         };
 
@@ -170,6 +172,8 @@
           mostrarMsg('✅ Conta atualizada com sucesso!', 'ok');
           document.getElementById('emailInput').value = '';
           document.getElementById('senhaInput').value = '';
+          document.getElementById('senhaDisneyInput').value = '';
+
           document.getElementById('residenciaInput').value = '';
           carregarContas();
         } else {
@@ -182,6 +186,8 @@
           servidor_imap: 'https://gmail.com',
           porta_imap: 993,
           senha_netflix: senha || null,
+          senha_disney: senhaDisney || null,
+
           chave_residencia: residencia || null
         })
 
@@ -191,6 +197,8 @@
             mostrarMsg('✅ Novo e-mail cadastrado e salvo com sucesso!', 'ok');
             document.getElementById('emailInput').value = '';
             document.getElementById('senhaInput').value = '';
+            document.getElementById('senhaDisneyInput').value = '';
+
             document.getElementById('residenciaInput').value = '';
             carregarContas();
           } else {
