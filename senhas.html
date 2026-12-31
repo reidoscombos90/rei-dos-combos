@@ -84,10 +84,10 @@
       el.className = 'msg ' + tipo;
     }
 
-        async function carregarContas() {
+      async function carregarContas() {
       const lista = document.getElementById('listaContas');
       try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta,senha_netflix,chave_residencia&order=email_conta.asc', {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?select=email_conta,senha_netflix,senha_disney,chave_residencia&order=email_conta.asc', {
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         });
         const dados = await res.json();
@@ -100,15 +100,18 @@
           return;
         }
         lista.innerHTML = dados.map(c => {
-          const senhaTxt = c.senha_netflix ? c.senha_netflix : '<span class="sem-senha">Sem senha definida</span>';
+          const senhaTxt = c.senha_netflix ? c.senha_netflix : '<span class="sem-senha">Sem senha</span>';
+          const disneyTxt = c.senha_disney ? `<div class="item-senha" style="color:#38bdf8;">🏰 Disney+: ${c.senha_disney}</div>` : '';
           const resTxt = c.chave_residencia ? `<div style="font-size:0.8rem; color:#4ade80; margin-top:2px;">🏠 Residência: <strong>${c.chave_residencia}</strong></div>` : '';
           const escSenha = (c.senha_netflix || '').replace(/'/g, "\\'");
+          const escDisney = (c.senha_disney || '').replace(/'/g, "\\'");
           const escRes = (c.chave_residencia || '').replace(/'/g, "\\'");
           return `
-            <div class="item" onclick="preencher('${c.email_conta}', '${escSenha}', '${escRes}')">
+            <div class="item" onclick="preencher('${c.email_conta}', '${escSenha}', '${escDisney}', '${escRes}')">
               <div>
                 <div class="item-email">${c.email_conta}</div>
-                <div class="item-senha">Senha: ${senhaTxt}</div>
+                <div class="item-senha">🎬 Netflix: ${senhaTxt}</div>
+                ${disneyTxt}
                 ${resTxt}
               </div>
               <span style="color:#64748b;font-size:0.8rem;">Editar</span>
@@ -120,15 +123,17 @@
       }
     }
 
-    function preencher(email, senha, residencia) {
+    function preencher(email, senha, senhaDisney, residencia) {
       document.getElementById('emailInput').value = email;
       document.getElementById('senhaInput').value = senha;
+      document.getElementById('senhaDisneyInput').value = senhaDisney || '';
       document.getElementById('residenciaInput').value = residencia || '';
       document.getElementById('senhaInput').focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function salvarSenha() {
+
+      async function salvarSenha() {
       const email = document.getElementById('emailInput').value.trim().toLowerCase();
       const senha = document.getElementById('senhaInput').value.trim();
       const residencia = document.getElementById('residenciaInput').value.trim();
