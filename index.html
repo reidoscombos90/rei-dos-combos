@@ -704,6 +704,117 @@
         prompt('Copie a senha abaixo:', senha);
       });
     }
+      async function consultarSenhaDisney() {
+      const chaveAtiva = (sessionStorage.getItem('rc_chave_ativa') || '').trim();
+      const email = document.getElementById('disneyEmailInput').value.trim().toLowerCase();
+      const btn = document.getElementById('btnVerSenhaDisney');
+      const erroEl = document.getElementById('disneyErroMsg');
+      const boxRes = document.getElementById('disneyResultadoBox');
+
+      erroEl.textContent = '';
+      boxRes.style.display = 'none';
+
+      if (!chaveAtiva || /^BLOQ-/i.test(chaveAtiva)) {
+        erroEl.textContent = 'Sua chave está bloqueada ou expirada. Faça login novamente.';
+        return;
+      }
+
+      if (!email) {
+        erroEl.textContent = 'Digite o e-mail da conta Disney+.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Consultando...';
+
+      try {
+        const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+        const data15d = new Date();
+        data15d.setDate(data15d.getDate() - 15);
+        const iso15d = data15d.toISOString();
+
+        const [resCli, resMail, resUso15d] = await Promise.all([
+          fetch(SUPABASE_URL + '/rest/v1/Clientes?chave=eq.' + encodeURIComponent(chaveAtiva) + '&select=chave,email_permitido', { headers }),
+          fetch(SUPABASE_URL + '/rest/v1/emails_permitidos?email_conta=ilike.' + encodeURIComponent(email) + '&select=email_conta,senha_disney,chave_residencia', { headers }),
+          fetch(SUPABASE_URL + '/rest/v1/Códigos?email_consultado=ilike.' + encodeURIComponent(email) + '&created_at=gte.' + encodeURIComponent(iso15d) + '&select=chave,Codigo', { headers })
+        ]);
+
+        const cliDados = await resCli.json();
+        const mailDados = await resMail.json();
+        const uso15dDados = await resUso15d.json();
+
+        if (!Array.isArray(cliDados) || !cliDados.length || /^BLOQ-/i.test(cliDados[0].chave)) {
+          erroEl.textContent = 'Chave inválida ou bloqueada.';
+          return;
+        }
+
+        const emailTravado = (cliDados[0].email_permitido || '').trim().toLowerCase();
+        if (emailTravado && emailTravado !== email) {
+          await registrarLogConsulta('Senha Disney', 'BLOQUEIO_ACESSO_UNICO', chaveAtiva, email);
+          erroEl.textContent = 'Acesso Único: sua chave está vinculada apenas ao e-mail ' + emailTravado + '. Se você trocou de login, aguarde a atualização do suporte.';
+          return;
+        }
+
+        if (!Array.isArray(mailDados) || !mailDados.length) {
+          erroEl.textContent = 'E-mail não encontrado no sistema.';
+          return;
+        }
+
+        const conta = mailDados[0];
+        const chaveRes = (conta.chave_residencia || '').trim().toLowerCase();
+        const chaveAtualLower = chaveAtiva.toLowerCase();
+
+        if (chaveAtualLower !== '17902899' && chaveAtualLower !== chaveRes) {
+          const vagasOcupadas = new Set();
+          if (Array.isArray(uso15dDados)) {
+            uso15dDados.forEach(reg => {
+              const c = (reg.chave || '').trim().toLowerCase();
+              const cod = (reg.Codigo || '').trim();
+              if (!c || c === '17902899' || c === 'nao_cadastrado' || c.startsWith('bloq-') || c === chaveRes) return;
+              if (cod === 'NAO_CADASTRADO' || cod === 'BLOQUEIO_6_CHAVES' || cod === 'BLOQUEIO_ACESSO_UNICO') return;
+              vagasOcupadas.add(c);
+            });
+          }
+
+          const limiteVagas = chaveRes ? 4 : 5;
+          if (!vagasOcupadas.has(chaveAtualLower) && vagasOcupadas.size >= limiteVagas) {
+            await registrarLogConsulta('Senha Disney', 'BLOQUEIO_6_CHAVES', chaveAtiva, email);
+            erroEl.textContent = 'Limite de acessos atingido para este e-mail. Entre em contato com o suporte.';
+            return;
+          }
+        }
+
+        if (!conta.senha_disney) {
+          erroEl.textContent = 'Nenhuma senha Disney+ cadastrada para este e-mail ainda.';
+          return;
+        }
+
+        await registrarLogConsulta('Senha Disney', 'SENHA_VISUALIZADA', chaveAtiva, email);
+
+        document.getElementById('senhaDisneyTexto').textContent = conta.senha_disney;
+        boxRes.style.display = 'block';
+      } catch (e) {
+        erroEl.textContent = 'Erro de conexão. Tente novamente.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ver Senha Atualizada';
+      }
+    }
+
+    function copiarSenhaDisney() {
+      const senha = document.getElementById('senhaDisneyTexto').textContent;
+      const btn = document.getElementById('btnCopiarSenhaDisney');
+      navigator.clipboard.writeText(senha).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '✅ Senha Copiada!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '📋 Copiar Senha';
+        }, 2500);
+      }).catch(() => {
+        prompt('Copie a senha abaixo:', senha);
+      });
+    }
 
     function sair() {
       sessionStorage.removeItem('rc_chave_ativa');
@@ -711,6 +822,10 @@
       document.getElementById('netflixEmailInput').value = '';
       document.getElementById('senhaResultadoBox').style.display = 'none';
       document.getElementById('senhaErroMsg').textContent = '';
+      document.getElementById('disneyEmailInput').value = '';
+      document.getElementById('disneyResultadoBox').style.display = 'none';
+      document.getElementById('disneyErroMsg').textContent = '';
+
       document.getElementById('hubPanel').style.display = 'none';
       document.getElementById('loginSection').style.display = 'block';
     }
