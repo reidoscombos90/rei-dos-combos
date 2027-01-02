@@ -430,7 +430,9 @@
         const chaveTxt = item.chave || 'Sem chave';
         const emailTxt = item.email_consultado || 'Sem e-mail';
         const codTxt = item.Codigo || '----';
+        if (item.Servico === 'ALERTA_NETFLIX') return '';
         const isAviso = codTxt === 'NAO_CADASTRADO' || codTxt === 'SEM_COD';
+
         return `
           <div class="log-item">
             <div class="log-top">
