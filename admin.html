@@ -324,6 +324,29 @@
 
       const radarBox = document.getElementById('radarBox');
       const listaRadar = document.getElementById('listaRadar');
+      const htmlNetflix = [...alertasNetflix.values()].map(a => {
+        const descMotivo = a.motivo === 'CLARO_SUSPENSA'
+          ? 'Operadora Claro suspendeu a assinatura'
+          : a.motivo === 'CONTA_SUSPENSA'
+            ? 'Conta Netflix suspensa (atualizar pagamento)'
+            : 'Falha na cobrança / atualizar forma de pagamento';
+        return `
+          <div class="radar-item" style="border: 2px solid #ef4444; background: #2b0909;">
+            <div class="radar-top">
+              <span class="badge-code">🚨 NETFLIX SUSPENSA</span>
+              <span class="badge-warn" style="background:#b91c1c;">${a.motivo}</span>
+            </div>
+            <div class="radar-emails" style="color:#fecaca; font-size:0.86rem;">
+              📧 <strong>${a.email}</strong><br/>
+              ⚠️ ${descMotivo}<br/>
+              <span style="font-size:0.74rem; color:#fca5a5;">🕒 ${new Date(a.data).toLocaleString('pt-BR')}</span>
+            </div>
+            <div class="radar-actions">
+              <button class="btn btn-green btn-xs" onclick="resolverAlertaNetflix('${a.email}')">✅ Resolvido</button>
+            </div>
+          </div>
+        `;
+      }).join('');
 
       const htmlUnico = [...alertasUnico.values()].map(a => `
         <div class="radar-item" style="border-color:#38bdf8; background:#0c1929;">
