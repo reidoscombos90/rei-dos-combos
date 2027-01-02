@@ -379,6 +379,19 @@
       radarBox.classList.remove('hidden');
       listaRadar.innerHTML = tudoHtml;
     }
+     async function resolverAlertaNetflix(email) {
+      if (!confirm('Marcar alerta de ' + email + ' como resolvido?')) return;
+      try {
+        await fetch(
+          SUPA_URL + '/rest/v1/C%C3%B3digos?Servico=eq.ALERTA_NETFLIX&email_consultado=ilike.' + encodeURIComponent(email),
+          { method: 'DELETE', headers: headersSupa }
+        );
+        todosLogs = todosLogs.filter(i => !(i.Servico === 'ALERTA_NETFLIX' && (i.email_consultado || '').toLowerCase() === email.toLowerCase()));
+        processarRadar15Dias(todosLogs);
+      } catch (e) {
+        alert('Erro ao resolver alerta: ' + e.message);
+      }
+    }
 
     function dispensarAlerta(idAlerta) {
       const lista = JSON.parse(localStorage.getItem('rc_alertas_dispensados') || '[]');
