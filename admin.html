@@ -267,11 +267,24 @@
       const mapaChaves = {};
       const alertasUnico = new Map();
       const alertasLotado = new Map();
+      const alertasNetflix = new Map();
 
       logs.forEach(item => {
         if (!item.created_at) return;
         const ts = new Date(item.created_at).getTime();
         if (ts < limite15Dias) return;
+        if (item.Servico === 'ALERTA_NETFLIX') {
+          const emailAl = String(item.email_consultado || '').trim().toLowerCase();
+          if (emailAl && !alertasNetflix.has(emailAl)) {
+            alertasNetflix.set(emailAl, {
+              id: item.id,
+              email: emailAl,
+              motivo: String(item.Codigo || 'PAGAMENTO_PENDENTE').trim(),
+              data: item.created_at
+            });
+          }
+          return;
+        }
 
         const chaveRaw = String(item.chave || '').trim();
         if (!chaveRaw || chaveRaw === '17902899' || /^BLOQ-/i.test(chaveRaw)) return;
